@@ -18,11 +18,18 @@ if(cached&&exp>Date.now()){show(cached)}
 document.getElementById('open').onclick=async()=>{
  const err=document.getElementById('err');err.textContent='Opening…';
  try{
-  const r=await fetch('https://api.github.com/repos/sks06nov/family-asset-report/contents/index.html',{headers:{'Authorization':'Bearer '+document.getElementById('tok').value.trim(),'Accept':'application/vnd.github.raw+json'}});
-  if(!r.ok)throw new Error(r.status);
-  const html=await r.text();
+  const tok=document.getElementById('tok').value.replace(/\s+/g,'');
+  let r=await fetch('https://api.github.com/repos/sks06nov/family-asset-report/contents/index.html',{headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github.raw+json'}});
+  let html;
+  if(r.ok){html=await r.text()}else{
+    const status=r.status;
+    r=await fetch('https://api.github.com/repos/sks06nov/family-asset-report/contents/index.html',{headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json'}});
+    if(!r.ok)throw new Error('GitHub error '+status+'/'+r.status);
+    const j=await r.json();
+    html=new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+  }
   if(document.getElementById('keep').checked){localStorage.setItem(KEY,html);localStorage.setItem(EXP,Date.now()+365*24*60*60*1000)}
   show(html);
- }catch(e){err.textContent='Could not open. Check the token has read access to the private family-asset-report repository.'}
+ }catch(e){err.textContent='Could not open ('+e.message+'). Check the token was copied fully and has Contents Read-only access to family-asset-report.'}
 };
 </script></body></html>
