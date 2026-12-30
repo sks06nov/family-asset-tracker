@@ -16,9 +16,12 @@ function show(html){
 const cached=localStorage.getItem(KEY),exp=+localStorage.getItem(EXP);
 if(cached&&exp>Date.now()){show(cached)}
 document.getElementById('open').onclick=async()=>{
- const err=document.getElementById('err');err.textContent='Opening…';
+ const err=document.getElementById('err');err.textContent='Checking token…';
  try{
   const tok=document.getElementById('tok').value.replace(/\s+/g,'');
+  const u=await fetch('https://api.github.com/user',{headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json'}});
+  if(!u.ok)throw new Error('token check '+u.status);
+  const uj=await u.json();err.textContent='Token OK for '+uj.login+'. Opening tracker…';
   let r=await fetch('https://api.github.com/repos/sks06nov/family-asset-report/contents/index.html',{headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github.raw+json'}});
   let html;
   if(r.ok){html=await r.text()}else{
