@@ -22,7 +22,14 @@ input{width:100%;min-height:54px;font-size:17px;padding:12px;border:1px solid #c
 .btn.alt{background:#e8e8ed;color:#111}label{display:flex;gap:10px;align-items:center;min-height:50px}
 .jnum{display:inline-flex;width:30px;height:30px;border-radius:50%;background:#0a7a42;color:#fff;align-items:center;justify-content:center;font-size:16px;flex:none}
 .jrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #eee}
-.eq{background:#eaf6ef;border-radius:14px;padding:14px;margin:10px 0}
+.eq{background:#eaf6ef;border-radius:14px;padding:14px;margin:10px 0}.jsec{font-size:26px;margin:22px 4px 6px}.jhead,.jgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:right}
+.jhead{font-size:14px;color:#666;font-weight:700;padding:8px 18px 0}.jgrid{margin-top:6px}
+.jgrid div span{display:block;font-size:13px;color:#666}.jgrid b{font-size:17px}
+details.jline{padding:0;margin:10px 0}details.jline>summary{display:block;padding:14px 18px;min-height:56px}
+.jtitle{font-size:19px;font-weight:700}.jdate{font-size:14px;color:#666;font-weight:600}
+.raw{width:100%;font-size:16px}.raw td{text-align:right}.raw td:first-child{text-align:left;position:static;min-width:0;max-width:none;font-weight:400}
+.cr{color:#0a7a42}.dr{color:#c0392b}.tap{font-size:13px;color:#007aff;font-weight:600}
+
 </style></head><body>
 <header><h1>Finance Tracker</h1><div class="seg" id="profiles"></div><div class="seg" id="tabs"></div></header>
 <main id="app"></main>
@@ -72,17 +79,30 @@ function trend(){let cols=[];
  html+=row('Change vs previous',(c,i)=>i&&c.net!=null&&cols[i-1].net!=null?c.net-cols[i-1].net:null);
  $('#app').innerHTML=html+'</table><p class="sub">Earlier months are partial combined family figures from email evidence; theme split from Dec 2026. Gaps shown as —, never zero. Scroll sideways for older months.</p></div>'}
 
-function journey(){let j=D.journey;if(!j)return'';let e=j.equation;
- let html=`<div class="card"><div class="muted">${j.period}</div><h2 style="margin:6px 0">${j.title}</h2>
- <div class="eq"><b>Where you would have been</b><div class="jrow"><span>Starting net worth, 30 Jun 2024</span><b>${fmt(e.startingNet)}</b></div>
- ${Object.entries(e.inflowParts).map(([k,v])=>`<div class="jrow"><span>+ ${k}</span><span>${fmt(v)}</span></div>`).join('')}
- <div class="jrow"><span><b>= Starting + known inflows</b></span><b>${fmt(e.wouldHaveBeen)}</b></div>
- <div class="jrow"><span>Net worth today</span><b>${fmt(e.todayNet)}</b></div>
- <div class="jrow"><span><b>Difference (gains & unmeasured − expenses & loan interest)</b></span><b>+${fmt(e.difference)}</b></div>
- <p class="sub">${e.note}</p></div></div>`;
- for(let g of j.groups){html+=`<details class="card" open><summary><span style="display:flex;gap:10px;align-items:center"><span class="jnum">${g.n}</span>${g.title}</span><span class="sub">${g.date}</span></summary><div class="body">`;
-  for(let [label,amt,note] of g.rows)html+=`<div class="jrow"><span>${label}${note?`<div class="sub">${note}</div>`:''}</span><span class="amt">${amt==null?'— (gap)':(amt<0?'−'+fmt(-amt):fmt(amt))}</span></div>`;
-  html+='</div></details>'}
+function journey(){let j=D.journey;if(!j||!j.sections)return'';
+ let html=`<div class="card"><div class="muted">${j.period}</div><h2 style="margin:6px 0;font-size:24px">${j.title}</h2><p>${j.note}</p>
+ <div class="eq"><div class="jrow"><span><b>Family net worth today</b></span><b>${fmt(j.familyEndNet)}</b></div><p class="sub">${j.reconNote}</p></div></div>`;
+ for(let s of j.sections){let bal=s.startNet;
+  html+=`<h2 class="jsec">${s.label}</h2><div class="card"><div class="jdate">Starting point · ${s.startDate}</div>
+  <div class="jtitle">Starting net worth (measured)</div><div class="jgrid"><div><span>Credit</span><b>—</b></div><div><span>Debit</span><b>—</b></div><div><span>Expected balance</span><b>${fmt(bal)}</b></div></div>
+  <p class="sub">${s.startNote}</p></div>`;
+  for(let r of s.rows){bal+=(r.credit||0)-(r.debit||0);
+   html+=`<details class="card jline"><summary><div class="jdate">${r.date}</div><div class="jtitle">${r.label}</div>
+   ${r.note?`<div class="sub">${r.note}</div>`:''}
+   <div class="jgrid"><div><span>Credit</span><b class="cr">${r.credit?fmt(r.credit):'—'}</b></div>
+   <div><span>Debit</span><b class="dr">${r.debit?fmt(r.debit):'—'}</b></div>
+   <div><span>Expected balance</span><b>${bal<0?'−'+fmt(-bal):fmt(bal)}</b></div></div>
+   <div class="tap">Tap to see transactions ▾</div></summary><div class="body"><table class="raw">
+   ${r.raw.map(x=>`<tr><td>${x[0]}<div class="sub">${x[2]||''}</div></td><td>${fmt(x[1])}</td></tr>`).join('')}
+   </table></div></details>`}
+  let diff=s.endNet-bal;
+  html+=`<div class="card"><div class="jdate">Today · 30 Dec 2026</div><div class="jtitle">Actual position — ${s.label}</div>
+  <div class="jrow"><span>Assets</span><b>${fmt(s.endAssets)}</b></div>
+  <div class="jrow"><span>Loans & cards</span><b>${fmt(s.endLoans)}</b></div>
+  <div class="jrow"><span><b>Actual net worth</b></span><b>${fmt(s.endNet)}</b></div>
+  <div class="jrow"><span>Expected balance from ledger above</span><span>${bal<0?'−'+fmt(-bal):fmt(bal)}</span></div>
+  <div class="jrow"><span><b>Difference (gains − expenses − loan interest − unmeasured)</b></span><b>${diff<0?'−'+fmt(-diff):'+'+fmt(diff)}</b></div>
+  <p class="sub">${j.reconNote}</p></div>`}
  return html+'<h2 style="margin:18px 4px 4px">Upcoming & past events</h2>'}
 
 function events(){let today=new Date().toISOString().slice(0,10);
