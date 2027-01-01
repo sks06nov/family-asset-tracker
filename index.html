@@ -301,7 +301,7 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
  const wfMax=Math.max(...wf.map(x=>Math.abs(x[1])));
  const flow=`<div class="card flowcard"><h2>Our money — Jul 2024 to Dec 2026</h2>
  <p class="sub">One waterfall: where we started, what came in, what went out, what is still held. Flat and car value excluded.</p>
- <details class="flowrow"><summary><span>Unexplained difference — tap to see top unclassified credits</span><b>${fmt(flowUnmeasured)}</b></summary>
+ ${wf.map(x=>x[0].includes('Unexplained')?`<details class="flowrow"><summary><span>Unexplained difference — tap to see top unclassified credits</span><b>${fmt(flowUnmeasured)}</b></summary>
  <div class="sub" style="padding:8px 4px">
  <b>People paying repeatedly (clubbed):</b><br>
  SARVESH ₹1,95,500 (12 credits) · ASHIQ HU ₹1,50,000 (4) · BINFORD ₹1,00,000 (2, one marked Salary) · GAJENDRA ₹87,106 (2) · NARENDRA ₹84,954 (9)<br>
@@ -311,8 +311,7 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
  <b>Refunds / small income:</b> PRASHANT ForRent ₹20,000 · TITAN COMPANY ₹19,889 · IRCTC refunds ₹16,361 · INB Refund ₹5,390 ×4 · BSES Rajdhani ₹8,927 · RAILYATRI ₹6,693<br><br>
  <b>Likely self transfers:</b> SUDHIR K via DCB Bank ₹84,784 · SUDHIR KUMAR SINGH via Canara ₹36,665<br><br>
  Rest of unexplained: HDFC statements not yet included, Suman Canara before 2026, missing SBI months Dec 2024 &amp; Sep 2026, starting PPF/NPS/MOD balances incomplete, interest/gains only partly measured.
- </div></details>
- ${wf.filter(x=>!x[0].includes('Unexplained')).map(x=>`<div class="flowrow"><span>${x[0]}</span><b>${x[1]<0?'−':''}${fmt(Math.abs(x[1]))}</b><div class="flowbar"><i class="${x[2]}" style="width:${Math.max(1.5,Math.abs(x[1])/wfMax*100).toFixed(1)}%"></i></div></div>`).join('')}
+ </div></details>`:`<div class="flowrow"><span>${x[0]}</span><b>${x[1]<0?'−':''}${fmt(Math.abs(x[1]))}</b><div class="flowbar"><i class="${x[2]}" style="width:${Math.max(1.5,Math.abs(x[1])/wfMax*100).toFixed(1)}%"></i></div></div>`).join('')}
  <div class="flowstrip">
   <div><span>Money in / month</span><b class="cr">${fmt(Math.round((3616157+2675000)/30))}</b><span>pension + consultancy ÷ 30</span></div>
   <div><span>Spending / month</span><b class="dr">${fmt(153425)}</b><span>estimated, excl. possible lending</span></div>
