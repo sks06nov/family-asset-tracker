@@ -40,6 +40,10 @@ details.jline{padding:0;margin:10px 0}details.jline>summary{display:block;paddin
 .grp .gbody{padding:2px 14px 10px 22px}
 .grp .gbody details>summary{min-height:50px;padding:8px 0;font-size:17px}
 .gcount{font-size:14px;color:#666;font-weight:600}
+.zhead{margin:10px 0}details.zhead{padding:0}details.zhead>summary{display:block;padding:16px 18px}
+.zamt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:right;margin-top:8px}
+.zamt div span{display:block;font-size:13px;color:#666}.zamt b{font-size:18px}
+.zcomp{font-weight:700;margin:14px 0 4px}.zcomp .sub{font-weight:400}
 </style></head><body>
 <header><h1>Finance Tracker</h1><div class="seg" id="profiles"></div><div class="seg" id="tabs"></div></header>
 <main id="app"></main>
@@ -111,30 +115,9 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
  const profs=['sudhir','suman'],lab={sudhir:'Sudhir',suman:'Suman'};
  const net=(c,p)=>(c.credit[p]||0)-(c.debit[p]||0);
  const signed=n=>n===0?'—':(n>0?'<span class="cr">↓ +'+fmt(n)+'</span>':'<span class="dr">↑ −'+fmt(-n)+'</span>');
- let bal={...j.start};
- // precompute period-end balances
- let periodEnd={},tmp={...j.start};
- for(let per of j.periods){for(let c of j.timeline.filter(x=>x.period===per&&x.counted))for(let p of profs)tmp[p]+=net(c,p);periodEnd[per]={...tmp}}
- let html=`<div class="card jcard"><div class="muted">${j.period}</div><h2 style="margin:6px 0;font-size:25px">${j.title}</h2><p>${j.note}</p>
- <p class="sub"><span class="cr"><b>↓ money in (green)</b></span> &nbsp; <span class="dr"><b>↑ money out (red)</b></span> &nbsp; <b>⇄ transfer / paired</b></p>
- <div class="eq"><div class="jrow"><span><b>Family assets today</b></span><b>${fmt(j.end.sudhir.assets+j.end.suman.assets)}</b></div>
- <div class="jrow"><span>Loans outstanding (separate, not subtracted)</span><b>${fmt(j.end.sudhir.loans+j.end.suman.loans)}</b></div></div></div>`;
- for(let per of j.periods){
-  let e=periodEnd[per];
-  html+=`<h2 class="jperiod">${per}</h2><div class="jbal">Expected balance at period end · Sudhir <b>${fmt(e.sudhir)}</b> · Suman <b>${fmt(e.suman)}</b> · Family <b>${fmt(e.sudhir+e.suman)}</b></div>`;
-  for(let c of j.timeline.filter(x=>x.period===per)){
-   let fam=net(c,'sudhir')+net(c,'suman');
-   let arrow=/⇄|↓|↑/.test(c.title)?'':(c.bucket==='transfer'||c.bucket==='paired'?'⇄ ':fam>0?'↓ ':fam<0?'↑ ':'');
-   html+=`<details class="card jcard ${c.wide?'jwide':''}"><summary>
-   <div class="jdate">${c.date} <span class="jtag">${c.profile==='both'?'Sudhir + Suman':lab[c.profile]}</span></div>
-   <div class="jtitle">${arrow}${c.title}</div>${c.note?`<div class="sub">${c.note}</div>`:''}
-   <div class="jgrid jamt"><div><span>Sudhir</span><b>${signed(net(c,'sudhir'))}</b></div>
-   <div><span>Suman</span><b>${signed(net(c,'suman'))}</b></div>
-   <div><span>Family</span><b>${signed(fam)}</b></div></div>
-   <div class="tap">Tap to see transactions ▾</div></summary>
-   <div class="body"><table class="raw">${c.raw.map(x=>`<tr><td>${x[0]}<div class="sub">${x[2]||''}</div></td><td>${fmt(x[1])}</td></tr>`).join('')}</table></div></details>`}}
- // zero-sum summary computed from timeline
- let sum=(bucket,kind,p)=>j.timeline.filter(c=>c.counted&&c.bucket===bucket).reduce((a,c)=>a+(c[kind][p]||0),0);
+ const cards=bucket=>j.timeline.filter(c=>c.counted&&c.bucket===bucket);
+ const sum=(bucket,kind,p)=>cards(bucket).reduce((a,c)=>a+(c[kind][p]||0),0);
+ // ---- zero-sum figures, computed from the timeline ----
  let S={};
  for(let p of profs){
   let other=sum('otherCredit','credit',p)+sum('paired','credit',p);
@@ -149,32 +132,72 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
   S[p]={other,large,credits,debits,ledger,residual,ownCap,curInv,returns,
    retirement:sum('retirement','credit',p),consultancy:sum('consultancy','credit',p),pension:sum('pension','credit',p),
    invest:sum('investmentDebit','debit',p),transferNet:sum('transfer','credit',p)-sum('transfer','debit',p)}}
- let row=(label,f,bold,cls)=>`<tr${bold?' style="font-weight:800"':''}><td>${label}</td><td class="${cls||''}">${fmt(f('sudhir'))}</td><td class="${cls||''}">${fmt(f('suman'))}</td><td class="${cls||''}">${fmt(f('sudhir')+f('suman'))}</td></tr>`;
- html+=`<h2 class="jperiod">Zero-sum summary — 30 months</h2><div class="card jcard"><div class="scroll"><table class="jsum">
- <tr><th></th><th>Sudhir</th><th>Suman</th><th>Family</th></tr>
- ${row('Assets to start with (cash in hand, Jun 2024)',p=>j.start[p],true)}
- ${j.timeline.filter(c=>c.bucket==='retirement').map(c=>row('&nbsp;&nbsp;+ '+c.title.replace(' received',''),p=>c.credit[p]||0,false,'cr')).join('')}
- ${row('+ One-time retirement benefits (total)',p=>S[p].retirement,true,'cr')}
- ${row('+ Regular income — consultancy',p=>S[p].consultancy,false,'cr')}
- ${row('+ Regular income — pension',p=>S[p].pension,false,'cr')}
- ${row('+ Other credits (personal, interest, dividends, own capital back, insurance exits, NPS, YEIDA/Aspire refunds, car-loan borrowing, tax refunds)',p=>S[p].other,false,'cr')}
- ${row('⇄ Transfers between Sudhir and Suman (net)',p=>S[p].transferNet)}
- ${row('− Known large expenses (home-loan EMI principal/prepayments, vehicle dealer + EMI, flat commission, LIC premium, tax, YEIDA/Aspire payments)',p=>-S[p].large,false,'dr')}
- ${row('− Known investment debits (SCSS, mutual funds, FDs, PPF, shares/ETFs)',p=>-S[p].invest,false,'dr')}
- ${row('= Ledger balance before regular expenses',p=>S[p].ledger,true)}
- ${row('− Estimated regular expenses (residual, 30 months)',p=>-S[p].residual,true,'dr')}
- ${row('= Closing bank cash today',p=>j.end[p].bank,true)}
- ${row('Estimated regular expense per month (÷ 30)',p=>Math.round(S[p].residual/30),true)}
- </table></div>
- <p><b>Zero-sum check:</b> start + all credits − all known debits − estimated regular expenses − closing bank cash = <b>${fmt((j.start.sudhir+j.start.suman)+(S.sudhir.credits+S.suman.credits)-(S.sudhir.debits+S.suman.debits)-(S.sudhir.residual+S.suman.residual)-(j.end.sudhir.bank+j.end.suman.bank))}</b></p>
- <div class="eq">
- <div class="jrow"><span>Current investments value today (memo — part of assets, not added again)</span><b>${fmt(S.sudhir.curInv+S.suman.curInv)}</b></div>
- <div class="jrow"><span>Current assets today (investments + bank cash)</span><b>${fmt(j.end.sudhir.assets+j.end.suman.assets)}</b></div>
- <div class="jrow"><span>Investment returns, derived (memo estimate)</span><b>${fmt(S.sudhir.returns+S.suman.returns)}</b></div>
- <div class="jrow"><span>Loans outstanding (separate)</span><b>${fmt(j.end.sudhir.loans+j.end.suman.loans)}</b></div></div>
- <p class="sub">${j.reconNote} Current investments are not added on top of the ledger — that would double-count assets already bought with the investment debits above. Aspire and YEIDA are paired net-nil (YEIDA net cost ₹600), not income.</p></div>`;
+ const fam=f=>f('sudhir')+f('suman');
+ const amtGrid=f=>`<div class="zamt"><div><span>Sudhir</span><b>${signed(f('sudhir'))}</b></div><div><span>Suman</span><b>${signed(f('suman'))}</b></div><div><span>Family</span><b>${signed(fam(f))}</b></div></div>`;
+ // raw transactions under a head: component cards, each with its raw rows.
+ // kind 'credit' shows money-in rows, 'debit' money-out rows (shown red, negative).
+ const rawOf=(list,kind)=>list.map(c=>{
+  let rows=c.raw;
+  if(c.bucket==='paired')rows=rows.filter(x=>kind==='credit'?/refund|credit/i.test(x[2]||''):/paid|application/i.test(x[2]||''));
+  let sub=p=>c.bucket==='start'?j.start[p]:kind==='net'?net(c,p):kind==='credit'?(c.credit[p]||0):-(c.debit[p]||0);
+  return `<div class="zcomp">${c.date} · ${c.title.replace(/^[↓↑⇄]\s*/,'')}<div class="sub">Sudhir ${signed(sub('sudhir'))} · Suman ${signed(sub('suman'))} · Family ${signed(fam(sub))}</div></div>
+  <table class="raw">${rows.map(x=>`<tr><td>${x[0]}<div class="sub">${x[2]||''}</div></td><td class="${kind==='debit'?'dr':'cr'}">${kind==='debit'?'↑ −':'↓ +'}${fmt(x[1])}</td></tr>`).join('')}</table>`}).join('');
+ const head=(title,f,body,note)=>`<details class="card zhead"><summary><div class="jtitle">${title}</div>${note?`<div class="sub">${note}</div>`:''}${amtGrid(f)}<div class="tap">Tap to see transactions ▾</div></summary><div class="body">${body}</div></details>`;
+ const calcRow=(label,f)=>`<div class="jrow"><span>${label}</span><span>Sudhir <b>${fmt(f('sudhir'))}</b> · Suman <b>${fmt(f('suman'))}</b> · Family <b>${fmt(fam(f))}</b></span></div>`;
+ let zeroCheck=fam(p=>j.start[p])+fam(p=>S[p].credits)-fam(p=>S[p].debits)-fam(p=>S[p].residual)-fam(p=>j.end[p].bank);
+ let summary=`<h2 class="jperiod">Money summary — zero-sum check (30 months)</h2>
+ <p class="sub" style="margin:0 4px 10px">Simple heads, in order. Tap any head to see the raw transactions under it. <span class="cr"><b>↓ green = money in</b></span>, <span class="dr"><b>↑ red = money out</b></span>.</p>`
+ +head('Money we started with',p=>j.start[p],rawOf(cards('start'),'credit'),'Cash and assets in hand, Jun 2024, before retirement benefits. Loans not subtracted.')
+ +head('↓ Retirement money received once',p=>S[p].retirement,rawOf(cards('retirement'),'credit'),'GPF, final payment, commutation, gratuity, welfare fund and last salary — each listed below.')
+ +head('↓ Consultancy income',p=>S[p].consultancy,rawOf(cards('consultancy'),'credit'),'Speed 4, Samved Energy and Shyam VNL payments, credit by credit.')
+ +head('↓ Pension income',p=>S[p].pension,rawOf(cards('pension'),'credit'),'Monthly pension Jul 2024 – Dec 2026, 30 months including DR arrears.')
+ +head('↓ Other money received',p=>S[p].other,rawOf([...cards('otherCredit'),...cards('paired')],'credit'),'Personal receipts, interest, dividends, own money back from investments, insurance exits, NPS, refunds and car-loan borrowing.')
+ +head('⇄ Transfers between Sudhir and Suman (net)',p=>S[p].transferNet,rawOf(cards('transfer'),'net'),'Money moved between the two of you. Family total is zero — it only changes whose name it is in.')
+ +head('↑ Big known expenses (EMI, car, repayments)',p=>-S[p].large,rawOf([...cards('largeDebit'),...cards('paired')],'debit'),'Home-loan prepayments and EMI principal, Alcazar payments, car EMIs, flat commission, LIC premium, tax, YEIDA/Aspire payments.')
+ +head('↑ Money put into investments',p=>-S[p].invest,rawOf(cards('investmentDebit'),'debit'),'SCSS, mutual funds, fixed deposits, PPF, shares and ETFs.')
+ +head('Money left before regular expenses',p=>S[p].ledger,
+   calcRow('Money we started with',p=>j.start[p])+calcRow('+ All money received (heads above)',p=>S[p].credits)+calcRow('− Big known expenses, investments and transfers out',p=>-S[p].debits)+calcRow('= Money left before regular expenses',p=>S[p].ledger),
+   'What should have been left if there were no regular household expenses.')
+ +head('↑ Estimated regular expenses (30 months)',p=>-S[p].residual,
+   calcRow('Money left before regular expenses',p=>S[p].ledger)+calcRow('− Money in bank today',p=>-j.end[p].bank)+calcRow('= Estimated regular expenses',p=>-S[p].residual)
+   +`<p class="sub">This is the balancing figure, not a bill-by-bill total. It is net of investment returns and unmeasured items, so treat it as an estimate. Flat value excluded.</p>`,
+   'Household and day-to-day spending, estimated as the balancing figure.')
+ +head('Money in bank today',p=>j.end[p].bank,
+   calcRow('Bank cash today',p=>j.end[p].bank)+calcRow('Investments today (memo, not added again)',p=>S[p].curInv)+calcRow('Total assets today',p=>j.end[p].assets)+calcRow('Loans outstanding (separate, not subtracted)',p=>j.end[p].loans),
+   'Closing bank cash. Investments are shown for information only.')
+ +head('Monthly expense estimate',p=>Math.round(S[p].residual/30),
+   calcRow('Estimated regular expenses, 30 months',p=>S[p].residual)+calcRow('÷ 30 months = per month',p=>Math.round(S[p].residual/30)),
+   'Estimated regular expenses divided by 30 months.')
+ +head('Investment returns (estimate)',p=>S[p].returns,
+   calcRow('Investments today',p=>S[p].curInv)+calcRow('− Investments at start, Jun 2024',p=>-j.startInvestments[p])+calcRow('− Money put in, net of own money taken back',p=>-(S[p].invest-S[p].ownCap))+calcRow('= Investment returns, derived',p=>S[p].returns),
+   'Memo only — already inside the figures above, not added again.')
+ +`<details class="card zhead"><summary><div class="jtitle">Zero-sum check = ${fmt(zeroCheck)}</div><div class="sub">Everything above adds up exactly. Tap to see the check.</div>${amtGrid(p=>j.start[p]+S[p].credits-S[p].debits-S[p].residual-j.end[p].bank)}<div class="tap">Tap to see transactions ▾</div></summary><div class="body">
+ ${calcRow('Money we started with',p=>j.start[p])}${calcRow('+ All money received',p=>S[p].credits)}${calcRow('− All known money out',p=>-S[p].debits)}${calcRow('− Estimated regular expenses',p=>-S[p].residual)}${calcRow('− Money in bank today',p=>-j.end[p].bank)}${calcRow('= Zero-sum check',p=>j.start[p]+S[p].credits-S[p].debits-S[p].residual-j.end[p].bank)}
+ <p class="sub">${j.reconNote} Aspire and YEIDA are paired net-nil (YEIDA net cost ₹600), not income. One IndusInd total differs by ₹1 from its rounded policy rows.</p></div></details>`;
+ // ---- shared chronological timeline below the summary ----
+ let periodEnd={},tmp={...j.start};
+ for(let per of j.periods){for(let c of j.timeline.filter(x=>x.period===per&&x.counted))for(let p of profs)tmp[p]+=net(c,p);periodEnd[per]={...tmp}}
+ let html=`<div class="card jcard"><div class="muted">${j.period}</div><h2 style="margin:6px 0;font-size:25px">${j.title}</h2><p>${j.note}</p>
+ <p class="sub"><span class="cr"><b>↓ money in (green)</b></span> &nbsp; <span class="dr"><b>↑ money out (red)</b></span> &nbsp; <b>⇄ transfer / paired</b></p>
+ <div class="eq"><div class="jrow"><span><b>Family assets today</b></span><b>${fmt(j.end.sudhir.assets+j.end.suman.assets)}</b></div>
+ <div class="jrow"><span>Loans outstanding (separate, not subtracted)</span><b>${fmt(j.end.sudhir.loans+j.end.suman.loans)}</b></div></div></div>`
+ +summary
+ +`<h2 class="jperiod">Full timeline — in date order</h2><p class="sub" style="margin:0 4px 10px">The same money, event by event. Tap any card for raw transactions.</p>`;
+ for(let per of j.periods){
+  let e=periodEnd[per];
+  html+=`<h2 class="jperiod">${per}</h2><div class="jbal">Expected balance at period end · Sudhir <b>${fmt(e.sudhir)}</b> · Suman <b>${fmt(e.suman)}</b> · Family <b>${fmt(e.sudhir+e.suman)}</b></div>`;
+  for(let c of j.timeline.filter(x=>x.period===per)){
+   let famNet=net(c,'sudhir')+net(c,'suman');
+   let arrow=/⇄|↓|↑/.test(c.title)?'':(c.bucket==='transfer'||c.bucket==='paired'?'⇄ ':famNet>0?'↓ ':famNet<0?'↑ ':'');
+   html+=`<details class="card jcard ${c.wide?'jwide':''}"><summary>
+   <div class="jdate">${c.date} <span class="jtag">${c.profile==='both'?'Sudhir + Suman':lab[c.profile]}</span></div>
+   <div class="jtitle">${arrow}${c.title}</div>${c.note?`<div class="sub">${c.note}</div>`:''}
+   <div class="jgrid jamt"><div><span>Sudhir</span><b>${signed(net(c,'sudhir'))}</b></div>
+   <div><span>Suman</span><b>${signed(net(c,'suman'))}</b></div>
+   <div><span>Family</span><b>${signed(famNet)}</b></div></div>
+   <div class="tap">Tap to see transactions ▾</div></summary>
+   <div class="body"><table class="raw">${c.raw.map(x=>`<tr><td>${x[0]}<div class="sub">${x[2]||''}</div></td><td>${fmt(x[1])}</td></tr>`).join('')}</table></div></details>`}}
  return html+'<h2 style="margin:22px 4px 4px">Upcoming & past events</h2>'}
-
 function events(){let today=new Date().toISOString().slice(0,10);
  let ev=D.events.filter(e=>profile==='combined'||e.profile===profile||e.profile==='combined')
   .sort((a,b)=>(a.status===b.status?a.date.localeCompare(b.date):a.status==='upcoming'?-1:1));
