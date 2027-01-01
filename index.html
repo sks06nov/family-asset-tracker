@@ -76,7 +76,7 @@ details.expcat{border-bottom:1px solid #eee}details.expcat>summary{display:block
 .wfhead{border:1px solid #d8d3c8;border-radius:12px;margin:10px 0;padding:0 12px;background:#fff}
 .wfhead summary{cursor:pointer;padding:13px 0;font-weight:700;display:flex;justify-content:space-between;gap:10px;font-size:18px}
 .wfhead .track{height:22px;background:#eeebe4;border-radius:5px;overflow:hidden;margin:3px 0 10px}
-.wfhead .track i{display:block;height:100%}
+.wfhead .track{position:relative}.wfhead .track i{display:block;height:100%;position:absolute;top:0}
 .wfhead .track i.green{background:#156b36}.wfhead .track i.red{background:#b3261e}.wfhead .track i.held{background:#14508f}
 .wfhead .track i.grey{background:repeating-linear-gradient(45deg,#777 0 4px,#d0d0d0 4px 9px)}
 </style></head><body>
@@ -311,7 +311,7 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
  const wfMax=Math.max(...wf.map(x=>Math.abs(x[1])));
  const flow=`<div class="card flowcard"><h2>Our money — Jul 2024 to Dec 2026</h2>
  <p class="sub">One waterfall: where we started, what came in, what went out, what is still held. Flat and car value excluded.</p>
- ${wf.map(x=>{let d=Object.entries(WFDET).find(([k])=>x[0].includes(k));return `<details class="wfhead"><summary><span>${x[0]}</span><b>${x[1]<0?'−':''}${fmt(Math.abs(x[1]))}</b></summary><div class="track"><i class="${x[2]}" style="width:${Math.max(1.5,Math.abs(x[1])/wfMax*100).toFixed(1)}%"></i></div><div class="sub">${x[0].includes('Unexplained')?WFUNEX:(d?d[1]:'')}</div></details>`}).join('')}
+ ${(()=>{let cum=0;return wf.map(x=>{let start=x[0].startsWith('=')?0:(x[1]>=0?cum:cum+x[1]);if(!x[0].startsWith('='))cum+=x[1];x._l=Math.max(0,start/wfMax*100);let d=Object.entries(WFDET).find(([k])=>x[0].includes(k));return `<details class="wfhead"><summary><span>${x[0]}</span><b>${x[1]<0?'−':''}${fmt(Math.abs(x[1]))}</b></summary><div class="track"><i class="${x[2]}" style="left:${x._l.toFixed(1)}%;width:${Math.max(1.5,Math.abs(x[1])/wfMax*100).toFixed(1)}%"></i></div><div class="sub">${x[0].includes('Unexplained')?WFUNEX:(d?d[1]:'')}</div></details>`}).join('')}
 function setup(){$('#app').innerHTML=`<div class="card"><h2>Setup</h2>
  <p>Data source: private GitHub repo <b>sks06nov/family-asset-report</b>, file <b>data/finance.json</b>, fetched on this device after unlock. This public page holds no financial data. The token is never stored; stay-unlocked caches only the data copy on this device for 365 days.</p>
  <p class="sub">Gaps: ${Object.entries(D.profileSync).map(([k,v])=>k+': '+v.gaps.join(', ')).join(' · ')}</p>
