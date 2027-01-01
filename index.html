@@ -81,10 +81,10 @@ function trend(){let cols=[];
 
 function journey(){let j=D.journey;if(!j||!j.sections)return'';
  let html=`<div class="card"><div class="muted">${j.period}</div><h2 style="margin:6px 0;font-size:24px">${j.title}</h2><p>${j.note}</p><p class="sub"><span class="cr"><b>↓ money in</b></span> &nbsp; <span class="dr"><b>↑ money out</b></span> &nbsp; <b>⇄ transfer between Sudhir and Suman</b></p>
- <div class="eq"><div class="jrow"><span><b>Family net worth today</b></span><b>${fmt(j.familyEndNet)}</b></div><p class="sub">${j.reconNote}</p></div></div>`;
+ <div class="eq"><div class="jrow"><span><b>Family assets today (loans separate)</b></span><b>${fmt(j.familyEndNet)}</b></div><p class="sub">${j.reconNote}</p></div></div>`;
  html+='<div class="jcols">';for(let s of j.sections){let bal=s.startNet;
   html+=`<div class="jcol"><h2 class="jsec">${s.label}</h2><div class="card"><div class="jdate">Starting point · ${s.startDate}</div>
-  <div class="jtitle">Starting net worth (measured)</div><div class="jgrid"><div><span>Credit</span><b>—</b></div><div><span>Debit</span><b>—</b></div><div><span>Expected balance</span><b>${fmt(bal)}</b></div></div>
+  <div class="jtitle">Starting assets in hand (measured)</div><div class="jgrid"><div><span>Credit</span><b>—</b></div><div><span>Debit</span><b>—</b></div><div><span>Expected balance</span><b>${fmt(bal)}</b></div></div>
   <p class="sub">${s.startNote}</p></div>`;
   for(let r of s.rows){bal+=(r.credit||0)-(r.debit||0);
    html+=`<details class="card jline"><summary><div class="jdate">${r.date}</div><div class="jtitle">${/transfer/i.test(r.label)?'⇄ ':r.credit?'↓ ':r.debit?'↑ ':''}${r.label}</div>
@@ -95,11 +95,10 @@ function journey(){let j=D.journey;if(!j||!j.sections)return'';
    <div class="tap">Tap to see transactions ▾</div></summary><div class="body"><table class="raw">
    ${r.raw.map(x=>`<tr><td>${x[0]}<div class="sub">${x[2]||''}</div></td><td>${fmt(x[1])}</td></tr>`).join('')}
    </table></div></details>`}
-  let diff=s.endNet-bal;
+  let diff=s.endAssets-bal;
   html+=`<div class="card"><div class="jdate">Today · 30 Dec 2026</div><div class="jtitle">Actual position — ${s.label}</div>
-  <div class="jrow"><span>Assets</span><b>${fmt(s.endAssets)}</b></div>
-  <div class="jrow"><span>Loans & cards</span><b>${fmt(s.endLoans)}</b></div>
-  <div class="jrow"><span><b>Actual net worth</b></span><b>${fmt(s.endNet)}</b></div>
+  <div class="jrow"><span>Loans outstanding (separate, not subtracted)</span><b>${fmt(s.endLoans)}</b></div>
+  <div class="jrow"><span><b>Actual assets today</b></span><b>${fmt(s.endAssets)}</b></div>
   <div class="jrow"><span>Expected balance from ledger above</span><span>${bal<0?'−'+fmt(-bal):fmt(bal)}</span></div>
   <div class="jrow"><span><b>Difference (gains − expenses − loan interest − unmeasured)</b></span><b>${diff<0?'−'+fmt(-diff):'+'+fmt(diff)}</b></div>
   <p class="sub">${j.reconNote}</p></div></div>`}
