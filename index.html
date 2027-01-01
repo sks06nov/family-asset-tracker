@@ -211,6 +211,38 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
     <table class="raw">${rows2.map(x=>`<tr><td>${x.date}<div class="sub">${x.acct}</div></td><td class="cr">↓ +${fmt(x.amt)}</td></tr>`).join('')}</table></div></details>`}
    html+=`<div class="jrow"><span><b>${lab[person]} subtotal</b></span><span class="cr"><b>↓ +${fmt(tot(x=>x.person===person))}</b></span></div></div></details>`}
   return html};
+ // ---- HERO TABLE (simplified view; net summary below is authoritative) ----
+ const heroOther=p=>S[p].other-(p==='sudhir'?1000000:0); // car loan shown separately
+ const heroRows=[
+  ['Initial assets — cash in hand, Jun 2024',p=>j.start[p],rawOf(cards('start'),'credit'),'Before retirement benefits. Loans not subtracted.'],
+  ['+ One-time retirement benefits, including GPF',p=>S[p].retirement,rawOf(cards('retirement'),'credit'),'GPF, final payment, commutation, gratuity, welfare fund, last salary — inside.'],
+  ['+ Loan credit',p=>p==='sudhir'?1000000:0,`<table class="raw"><tr><td>30 Apr 2026<div class="sub">SBI car loan disbursed, assumed paid to dealer. Home loan ₹55,00,000 was Mar 2024, before this period, so not counted here.</div></td><td class="cr">↓ +${fmt(1000000)}</td></tr></table>`,'Car loan Apr 2026. Home loan was before Jun 2024 — not counted.'],
+  ['+ Consultancy income',p=>S[p].consultancy,consNested(cards('consultancy').flatMap(c=>c.raw)),'Consultancy-wise under each name inside.'],
+  ['+ Pension income',p=>S[p].pension,rawOf(cards('pension'),'credit'),'30 months, Jul 2024 – Dec 2026, including DR arrears.'],
+  ['+ Interest from bank accounts',null,`<table class="raw"><tr><td>FY 2025-26 certified savings interest<div class="sub">Family total; person split not shown here</div></td><td class="cr">↓ +${fmt(54693)}</td></tr><tr><td>2026 HDFC savings interest found</td><td class="cr">↓ +${fmt(3074)}</td></tr></table><p class="sub">Known floor only. FY 2024-25 savings interest is a gap — unknown, not zero.</p>`,'Known floor ₹57,767. FY 2024-25 unknown — gap, not zero.'],
+  ['+ Interest from fixed deposits, SCSS and PPF',null,`<table class="raw"><tr><td>SCSS interest, gross estimate</td><td class="cr">↓ +${fmt(607794)}</td></tr><tr><td>SBI FD interest, approx. known</td><td class="cr">↓ +${fmt(111091)}</td></tr><tr><td>Shriram FD interest, approx. known</td><td class="cr">↓ +${fmt(77419)}</td></tr><tr><td>PPF interest, FY 2025-26</td><td class="cr">↓ +${fmt(26735)}</td></tr></table><p class="sub">Known floor, approximate. HDFC FD, Canara TD and FY 2024-25 interest are gaps — unknown, not zero. Some interest is already inside FD/current asset values.</p>`,'Known floor approx. ₹8,23,039. HDFC/Canara/FY24-25 gaps labelled inside.'],
+  ['+ Capital gains booked — mutual funds',null,`<table class="raw"><tr><td>FY 2024-25, approx. estimate</td><td class="cr">↓ +${fmt(80000)}</td></tr><tr><td>FY 2025-26 realised, from capital-gains statements</td><td class="cr">↓ +${fmt(399834)}</td></tr><tr><td>Apr–Dec 2026, approx. estimate</td><td class="cr">↓ +${fmt(401600)}</td></tr></table><p class="sub">Booked = realised on redemption/SWP. Estimate except FY 2025-26. Booked gains were received inside redemption money, so this hero view can double-count against current assets.</p>`,'Booked on redemption. Estimate, approx. ₹8,81,400.'],
+  ['+ Capital gains booked — stocks',null,`<p class="sub">No booked stock gains known from statements found. Shown as ₹0 known, not a gap claim.</p>`,'₹0 known.'],
+  ['+ Current unrealised gains — mutual funds',null,`<p class="sub">Current mutual fund value above cost, approx. ₹9,77,067 family. This gain is already inside Current assets below.</p>`,'Already inside current assets.'],
+  ['+ Current unrealised gains — stocks and ETFs',null,`<p class="sub">Current shares/ETFs value above cost, approx. ₹24,510 family. Already inside Current assets below.</p>`,'Already inside current assets.'],
+  ['+ Other new money received',p=>heroOther(p),rawOf(otherCards.filter(c=>!/car loan/i.test(c.title)),'credit'),'Personal receipts and tax refunds. Car loan shown separately above; own capital back excluded.']
+ ];
+ const heroFam=[1072668,19448469,1000000,2675000,3616157,57767,823039,881400,0,977067,24510,1399451];
+ const heroTotal=heroFam.reduce((a,b)=>a+b,0);
+ const heroCurrent=fam(p=>j.end[p].assets);
+ const heroBalance=heroTotal-heroCurrent;
+ const heroOf=[['Home loan EMIs paid, approx. (₹48,060 × 30 months, principal + interest)',1441800],['Vehicle EMI paid, to Nov 2026',124260],['Vehicle down payment / dealer payments',779000],['Home loan one-time repayments, inferred (approx. ₹15.40 lakh + ₹10 lakh)',2540000]];
+ const heroOfTotal=heroOf.reduce((a,x)=>a+x[1],0);
+ const heroNet=heroBalance-heroOfTotal;
+ const heroAmt=(f,i)=>f?amtGrid(f):`<div class="zamt"><div><span>Sudhir</span><b>—</b></div><div><span>Suman</span><b>—</b></div><div><span>Family</span><b>${signed(heroFam[i])}</b></div></div>`;
+ let hero=`<h2 class="jperiod">Hero table — where the money came from, where it went</h2>
+ <p class="sub" style="margin:0 4px 10px">Simplified view, Jun 2024 – Dec 2026. Interest and gains marked approx./known floor have gaps inside. Unrealised gains are already inside current assets, and booked gains arrived inside redemption money, so this table can double-count — the detailed net summary below remains authoritative. Tap any row for details.</p>`
+ +heroRows.map((r,i)=>`<details class="card zhead"><summary><div class="jtitle">${r[0]}</div><div class="sub">${r[3]}</div>${heroAmt(r[1],i)}<div class="tap">Tap to see details ▾</div></summary><div class="body">${r[2]}</div></details>`).join('')
+ +`<div class="card zhead" style="padding:16px 18px"><div class="jtitle">= Total</div><div class="zamt"><div><span>Sudhir</span><b>—</b></div><div><span>Suman</span><b>—</b></div><div><span>Family</span><b>${fmt(heroTotal)}</b></div></div></div>`
+ +`<details class="card zhead"><summary><div class="jtitle">− Current assets today</div><div class="sub">30 Dec 2026. Loans separate, not subtracted.</div>${amtGrid(p=>-j.end[p].assets)}<div class="tap">Tap to see details ▾</div></summary><div class="body">${calcRow('Assets today',p=>j.end[p].assets)}${calcRow('of which investments',p=>S[p].curInv)}${calcRow('of which bank cash',p=>j.end[p].bank)}${calcRow('Loans outstanding, separate',p=>j.end[p].loans)}</div></details>`
+ +`<div class="card zhead" style="padding:16px 18px"><div class="jtitle">= Balance</div><div class="sub">Total above minus current assets.</div><div class="zamt"><div><span>Sudhir</span><b>—</b></div><div><span>Suman</span><b>—</b></div><div><span>Family</span><b>${signed(heroBalance)}</b></div></div></div>`
+ +`<details class="card zhead"><summary><div class="jtitle">Of which — known large outflows</div><div class="sub">EMI, vehicle and one-time home-loan repayments. Tap for the four items.</div><div class="zamt"><div><span>Sudhir</span><b>${signed(-heroOfTotal)}</b></div><div><span>Suman</span><b>—</b></div><div><span>Family</span><b>${signed(-heroOfTotal)}</b></div></div><div class="tap">Tap to see details ▾</div></summary><div class="body"><table class="raw">${heroOf.map(x=>`<tr><td>${x[0]}</td><td class="dr">↑ −${fmt(x[1])}</td></tr>`).join('')}</table><p class="sub">Home-loan EMI total is approximate and includes principal, which also reduced the loan; one-time repayments are inferred from loan-balance falls.</p></div></details>`
+ +`<div class="card zhead" style="padding:16px 18px"><div class="jtitle">= Net balance</div><div class="sub">Balance minus known large outflows above. Estimated regular expenses plus unmeasured items and hero-view double-counting; monthly = net balance ÷ 30. A negative figure here means the simplified hero rows overlap — use the net summary below for the expense estimate.</div><div class="zamt"><div><span>Sudhir</span><b>—</b></div><div><span>Suman</span><b>—</b></div><div><span>Family</span><b>${signed(heroNet)}</b></div></div><div class="jrow"><span>Monthly equivalent (÷ 30)</span><b>${signed(Math.round(heroNet/30))}</b></div></div>`;
  let summary=`<h2 class="jperiod">Money summary — net view, zero-sum check (30 months)</h2>
  <p class="sub" style="margin:0 4px 10px">Net view: money taken back from investments is netted against money put in, not shown as income. Tap any head to see the raw transactions under it. <span class="cr"><b>↓ green = money in</b></span>, <span class="dr"><b>↑ red = money out</b></span>. The full gross timeline is below.</p>`
  +head('Money we started with',p=>j.start[p],rawOf(cards('start'),'credit'),'Cash and assets in hand, Jun 2024, before retirement benefits. Loans not subtracted.')
@@ -259,7 +291,7 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
  <p class="sub"><span class="cr"><b>↓ money in (green)</b></span> &nbsp; <span class="dr"><b>↑ money out (red)</b></span> &nbsp; <b>⇄ transfer / paired</b></p>
  <div class="eq"><div class="jrow"><span><b>Family assets today</b></span><b>${fmt(j.end.sudhir.assets+j.end.suman.assets)}</b></div>
  <div class="jrow"><span>Loans outstanding (separate, not subtracted)</span><b>${fmt(j.end.sudhir.loans+j.end.suman.loans)}</b></div></div></div>`
- +summary
+ +hero+summary
  +`<h2 class="jperiod">Full timeline — in date order</h2><p class="sub" style="margin:0 4px 10px">The same money, event by event. Tap any card for raw transactions.</p>`;
  for(let per of j.periods){
   let e=periodEnd[per];
