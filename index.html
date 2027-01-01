@@ -28,7 +28,7 @@ input{width:100%;min-height:54px;font-size:17px;padding:12px;border:1px solid #c
 details.jline{padding:0;margin:10px 0}details.jline>summary{display:block;padding:14px 18px;min-height:56px}
 .jtitle{font-size:19px;font-weight:700}.jdate{font-size:14px;color:#666;font-weight:600}
 .raw{width:100%;font-size:16px}.raw td{text-align:right}.raw td:first-child{text-align:left;position:static;min-width:0;max-width:none;font-weight:400}
-.cr{color:#0a7a42}.dr{color:#c0392b}.tap{font-size:13px;color:#007aff;font-weight:600}
+.cr{color:#0a7a42}.dr{color:#d32f2f}.jcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}@media(max-width:760px){.jcols{grid-template-columns:minmax(320px,88vw) minmax(320px,88vw);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.jcol{scroll-snap-align:start}}.tap{font-size:13px;color:#007aff;font-weight:600}
 
 </style></head><body>
 <header><h1>Finance Tracker</h1><div class="seg" id="profiles"></div><div class="seg" id="tabs"></div></header>
@@ -82,8 +82,8 @@ function trend(){let cols=[];
 function journey(){let j=D.journey;if(!j||!j.sections)return'';
  let html=`<div class="card"><div class="muted">${j.period}</div><h2 style="margin:6px 0;font-size:24px">${j.title}</h2><p>${j.note}</p><p class="sub"><span class="cr"><b>↓ money in</b></span> &nbsp; <span class="dr"><b>↑ money out</b></span> &nbsp; <b>⇄ transfer between Sudhir and Suman</b></p>
  <div class="eq"><div class="jrow"><span><b>Family net worth today</b></span><b>${fmt(j.familyEndNet)}</b></div><p class="sub">${j.reconNote}</p></div></div>`;
- for(let s of j.sections){let bal=s.startNet;
-  html+=`<h2 class="jsec">${s.label}</h2><div class="card"><div class="jdate">Starting point · ${s.startDate}</div>
+ html+='<div class="jcols">';for(let s of j.sections){let bal=s.startNet;
+  html+=`<div class="jcol"><h2 class="jsec">${s.label}</h2><div class="card"><div class="jdate">Starting point · ${s.startDate}</div>
   <div class="jtitle">Starting net worth (measured)</div><div class="jgrid"><div><span>Credit</span><b>—</b></div><div><span>Debit</span><b>—</b></div><div><span>Expected balance</span><b>${fmt(bal)}</b></div></div>
   <p class="sub">${s.startNote}</p></div>`;
   for(let r of s.rows){bal+=(r.credit||0)-(r.debit||0);
@@ -102,8 +102,8 @@ function journey(){let j=D.journey;if(!j||!j.sections)return'';
   <div class="jrow"><span><b>Actual net worth</b></span><b>${fmt(s.endNet)}</b></div>
   <div class="jrow"><span>Expected balance from ledger above</span><span>${bal<0?'−'+fmt(-bal):fmt(bal)}</span></div>
   <div class="jrow"><span><b>Difference (gains − expenses − loan interest − unmeasured)</b></span><b>${diff<0?'−'+fmt(-diff):'+'+fmt(diff)}</b></div>
-  <p class="sub">${j.reconNote}</p></div>`}
- return html+'<h2 style="margin:18px 4px 4px">Upcoming & past events</h2>'}
+  <p class="sub">${j.reconNote}</p></div></div>`}
+ html+='</div>';return html+'<h2 style="margin:18px 4px 4px">Upcoming & past events</h2>'}
 
 function events(){let today=new Date().toISOString().slice(0,10);
  let ev=D.events.filter(e=>profile==='combined'||e.profile===profile||e.profile==='combined')
