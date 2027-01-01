@@ -59,6 +59,18 @@ details.expcat{border-bottom:1px solid #eee}details.expcat>summary{display:block
 .expcat .cbody{padding:4px 0 14px}.exppay{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-width:680px}
 .exptotal{border-top:2px solid #0a7a42;margin-top:6px;padding-top:12px;font-weight:700}
 
+.flowcard{border:2px solid #0a7a42;padding:20px}.flowcard h2{font-size:26px;margin:0 0 4px}
+.flowsec{font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin:18px 0 8px}
+.flowrow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline;margin:10px 0;font-size:18px}
+.flowrow b{white-space:nowrap}.flowbar{grid-column:1/-1;height:14px;background:#eef1ee;border-radius:99px;overflow:hidden}
+.flowbar i{display:block;height:100%;border-radius:99px}.flowbar .g{background:#0a7a42}.flowbar .r{background:#d32f2f}.flowbar .b{background:#007aff}.flowbar .grey{background:#9aa39c}
+.floweq{background:#eaf6ef;border-radius:14px;padding:14px;margin:16px 0;font-size:19px;text-align:center}
+.flowtbl{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px 14px;font-size:17px;min-width:640px}
+.flowtbl .fh{font-weight:800;color:#666;font-size:14px;text-transform:uppercase}.flowtbl .ft{font-weight:800;border-top:2px solid #d9ead9;padding-top:8px}
+.flowstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.flowstrip div{background:#f7f7fa;border-radius:14px;padding:14px;text-align:center}.flowstrip span{display:block;font-size:14px;color:#666}
+.flowstrip b{display:block;font-size:22px;margin:4px 0}
+@media(max-width:560px){.flowstrip{grid-template-columns:1fr}.flowrow{font-size:17px}}
 </style></head><body>
 <header><h1>Finance Tracker</h1><div class="seg" id="profiles"></div><div class="seg" id="tabs"></div></header>
 <main id="app"></main>
@@ -249,7 +261,7 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
  const heroBalance=heroTotal-heroCurrent;
  const heroNet=heroBalance-heroOfTotal; // = heroRegular by construction
  const heroAmt=(f,i)=>f?amtGrid(f):`<div class="zamt"><div><span>Sudhir</span><b>—</b></div><div><span>Suman</span><b>—</b></div><div><span>Family</span><b>${signed(heroFam[i])}</b></div></div>`;
- let hero=`<h2 class="jperiod">Hero table — where the money came from, where it went</h2>
+ let hero=`<details class="card jcard"><summary><div class="jtitle">Hero table — detailed rows</div><div class="sub">Same money flow, row by row. Tap to expand.</div><div class="tap">Tap to expand ▾</div></summary><div class="body">
  <p class="sub" style="margin:0 4px 10px">Simplified view, Jun 2024 – Dec 2026. Unrealised gains are counted in the Total — like ₹100 invested + ₹20 gain − ₹120 current value = 0. Interest and gains marked approx./known floor have gaps, so one balancing line, “Unmeasured income, gains and starting assets”, makes the table add up. Regular expenses are statement-based. Tap any row for details.</p>`
  +heroRows.map((r,i)=>`<details class="card zhead"><summary><div class="jtitle">${r[0]}</div><div class="sub">${r[3]}</div>${heroAmt(r[1],i)}<div class="tap">Tap to see details ▾</div></summary><div class="body">${r[2]}</div></details>`).join('')
  +`<details class="card zhead"><summary><div class="jtitle">+ Unmeasured income, gains and starting assets (balancing figure)</div><div class="sub">FY 2024-25 and HDFC/Canara interest, investment profit beyond booked/unrealised gains shown, and starting PPF/NPS/MOD/old FDs/bank balances not in Initial assets. This line makes the hero table add up exactly.</div><div class="zamt"><div><span>Sudhir</span><b>—</b></div><div><span>Suman</span><b>—</b></div><div><span>Family</span><b>${signed(heroUnmeasured)}</b></div></div><div class="tap">Tap to see details ▾</div></summary><div class="body"><p class="sub">Known rows above total ${fmt(heroKnownTotal)}. Current assets ${fmt(heroCurrent)} + known large outflows ${fmt(heroOfTotal)} + statement-based regular expenses ${fmt(heroRegular)} − known rows ${fmt(heroKnownTotal)} = balancing figure ${fmt(heroUnmeasured)}. It is not a separate receipt; it is the size of what the simplified rows do not measure.</p></div></details>`
@@ -257,7 +269,47 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
  +`<details class="card zhead"><summary><div class="jtitle">− Current assets today</div><div class="sub">30 Dec 2026. Loans separate, not subtracted.</div>${amtGrid(p=>-j.end[p].assets)}<div class="tap">Tap to see details ▾</div></summary><div class="body">${calcRow('Assets today',p=>j.end[p].assets)}${calcRow('of which investments',p=>S[p].curInv)}${calcRow('of which bank cash',p=>j.end[p].bank)}${calcRow('Loans outstanding, separate',p=>j.end[p].loans)}</div></details>`
  +`<div class="card zhead" style="padding:16px 18px"><div class="jtitle">= Balance</div><div class="sub">Total above minus current assets.</div><div class="zamt"><div><span>Sudhir</span><b>—</b></div><div><span>Suman</span><b>—</b></div><div><span>Family</span><b>${signed(heroBalance)}</b></div></div></div>`
  +`<details class="card zhead"><summary><div class="jtitle">Of which — known large outflows</div><div class="sub">EMI, vehicle, one-time home-loan repayments and the 13 Jul 2026 income-tax payment. Tap for the items.</div><div class="zamt"><div><span>Sudhir</span><b>${signed(-heroOfTotal)}</b></div><div><span>Suman</span><b>—</b></div><div><span>Family</span><b>${signed(-heroOfTotal)}</b></div></div><div class="tap">Tap to see details ▾</div></summary><div class="body"><table class="raw">${heroOf.map(x=>`<tr><td>${x[0]}</td><td class="dr">↑ −${fmt(x[1])}</td></tr>`).join('')}</table><p class="sub">Home-loan EMI total is approximate and includes principal, which also reduced the loan; one-time repayments are inferred from loan-balance falls.</p></div></details>`
- +`<div class="card zhead" style="padding:16px 18px"><div class="jtitle">= Net balance — estimated regular expenses (statement-based)</div><div class="sub">Balance minus known large outflows. Central estimate from classified bank statements: Sudhir ${fmt(stmt.sudhirMonthly)}/month (SBI, 27 covered months) + Suman about ${fmt(stmt.sumanExManju)}–${fmt(stmt.sumanMonthly)}/month (Canara 2026). Family range ${fmt(stmt.familyLow)}–${fmt(stmt.familyHigh)}/month; central ${fmt(stmt.familyCentral)}/month treats the Manju Tripathi payment net of the ₹65,530 possible part-return. Gaps: Dec 2024, Sep 2026 and Dec 2026 statements missing/not issued; HDFC spending unknown.</div><div class="zamt"><div><span>Sudhir</span><b>—</b></div><div><span>Suman</span><b>—</b></div><div><span>Family</span><b>${signed(heroNet)}</b></div></div><div class="jrow"><span>Monthly estimate (central, ÷ 30)</span><b>${signed(Math.round(heroNet/30))}</b></div></div>`;
+ +`<div class="card zhead" style="padding:16px 18px"><div class="jtitle">= Net balance — estimated regular expenses (statement-based)</div><div class="sub">Balance minus known large outflows. Central estimate from classified bank statements: Sudhir ${fmt(stmt.sudhirMonthly)}/month (SBI, 27 covered months) + Suman about ${fmt(stmt.sumanExManju)}–${fmt(stmt.sumanMonthly)}/month (Canara 2026). Family range ${fmt(stmt.familyLow)}–${fmt(stmt.familyHigh)}/month; central ${fmt(stmt.familyCentral)}/month treats the Manju Tripathi payment net of the ₹65,530 possible part-return. Gaps: Dec 2024, Sep 2026 and Dec 2026 statements missing/not issued; HDFC spending unknown.</div><div class="zamt"><div><span>Sudhir</span><b>—</b></div><div><span>Suman</span><b>—</b></div><div><span>Family</span><b>${signed(heroNet)}</b></div></div><div class="jrow"><span>Monthly estimate (central, ÷ 30)</span><b>${signed(Math.round(heroNet/30))}</b></div></div></div></details>`;
+
+ // ---- MONEY FLOW: one simple card at the very top ----
+ const flowSources=[
+  ['Initial assets (Jun 2024)',1072668,'g'],
+  ['Retirement benefits, incl. GPF',19448469,'g'],
+  ['Pension (30 months)',3616157,'g'],
+  ['Consultancy',2675000,'g'],
+  ['Interest + dividends (known)',891703,'g'],
+  ['Capital gains — booked + unrealised',1882977,'g'],
+  ['Loan credit (car loan)',1000000,'g'],
+  ['Other new money',1399451,'g']];
+ const flowUses=[
+  ['Still held today — current assets',27488401,'b'],
+  ['Known large outflows — EMI, prepayments, vehicle, tax',4977254,'r'],
+  ['Regular expenses — statement-based',4789320,'r']];
+ const flowUsesTotal=flowUses.reduce((a,x)=>a+x[1],0);
+ const flowKnown=flowSources.reduce((a,x)=>a+x[1],0);
+ const flowUnmeasured=flowUsesTotal-flowKnown; // balancing: unmeasured income/gains/starting assets
+ flowSources.push(['Unmeasured / balancing — gaps in interest, gains & starting assets',flowUnmeasured,'grey']);
+ const flowTotal=flowKnown+flowUnmeasured;
+ const flowMax=Math.max(...flowSources.map(x=>x[1]),...flowUses.map(x=>x[1]));
+ const flowBars=list=>list.map(x=>`<div class="flowrow"><span>${x[0]}</span><b>${fmt(x[1])}</b><div class="flowbar"><i class="${x[2]}" style="width:${Math.max(1.5,x[1]/flowMax*100).toFixed(1)}%"></i></div></div>`).join('');
+ const flowTableRows=Math.max(flowSources.length,flowUses.length);
+ let flowRows='';
+ for(let i=0;i<flowTableRows;i++){let a=flowSources[i],b=flowUses[i];
+  flowRows+=`<div>${a?a[0]:''}</div><div>${a?fmt(a[1]):''}</div><div>${b?b[0]:''}</div><div>${b?fmt(b[1]):''}</div>`}
+ const flow=`<div class="card flowcard"><h2>Money flow — Jul 2024 to Dec 2026</h2>
+ <p class="sub">Where the money came from, and where it went. <span class="cr"><b>Green = sources</b></span> · <span class="dr"><b>Red = spent / paid out</b></span> · <b style="color:#007aff">Blue = still held today</b>. Detail is below, collapsed.</p>
+ <div class="flowsec cr">↓ Money in — sources</div>${flowBars(flowSources)}
+ <div class="flowsec">Money out / still held — uses</div>${flowBars(flowUses)}
+ <div class="floweq"><b>Sources ${fmt(flowTotal)} = Uses ${fmt(flowUsesTotal)}</b><br><span class="sub">Still held ${fmt(flowUses[0][1])} + large outflows ${fmt(flowUses[1][1])} + regular expenses ${fmt(flowUses[2][1])}</span></div>
+ <div class="scroll"><div class="flowtbl"><div class="fh">Sources</div><div class="fh">₹</div><div class="fh">Uses</div><div class="fh">₹</div>${flowRows}
+ <div class="ft">Total sources</div><div class="ft">${fmt(flowTotal)}</div><div class="ft">Total uses</div><div class="ft">${fmt(flowUsesTotal)}</div></div></div>
+ <div class="flowstrip">
+  <div><span>Income / month, average</span><b class="cr">${fmt(Math.round((3616157+2675000)/30))}</b><span>pension + consultancy ÷ 30 months</span></div>
+  <div><span>Regular expense / month</span><b class="dr">${fmt(153425)}</b><span>statement-based, excl. possible lending</span></div>
+  <div><span>Big EMI / month now</span><b class="dr">${fmt(48060+20710)}</b><span>home ${fmt(48060)} + car ${fmt(20710)}</span></div>
+ </div>
+ <p class="sub">Loans outstanding ${fmt(j.end.sudhir.loans+j.end.suman.loans)} are separate and not subtracted above. Interest/gains are known floors; the grey balancing line is unmeasured income, gains and starting assets (PPF/NPS/MOD/old FDs), not a separate receipt. Flat value excluded.</p></div>`;
+
  let summary=`<h2 class="jperiod">Money summary — net view, zero-sum check (30 months)</h2>
  <p class="sub" style="margin:0 4px 10px">Net view: money taken back from investments is netted against money put in, not shown as income. Tap any head to see the raw transactions under it. <span class="cr"><b>↓ green = money in</b></span>, <span class="dr"><b>↑ red = money out</b></span>. The full gross timeline is below.</p>`
  +head('Money we started with',p=>j.start[p],rawOf(cards('start'),'credit'),'Cash and assets in hand, Jun 2024, before retirement benefits. Loans not subtracted.')
@@ -338,7 +390,7 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
  <p class="sub"><span class="cr"><b>↓ money in (green)</b></span> &nbsp; <span class="dr"><b>↑ money out (red)</b></span> &nbsp; <b>⇄ transfer / paired</b></p>
  <div class="eq"><div class="jrow"><span><b>Family assets today</b></span><b>${fmt(j.end.sudhir.assets+j.end.suman.assets)}</b></div>
  <div class="jrow"><span>Loans outstanding (separate, not subtracted)</span><b>${fmt(j.end.sudhir.loans+j.end.suman.loans)}</b></div></div></div>`
-  +hero+summary+buckets
+  +flow+hero+summary+buckets
  +`<h2 class="jperiod">Full timeline — in date order</h2><p class="sub" style="margin:0 4px 10px">The same money, event by event. Tap any card for raw transactions.</p>`;
  for(let per of j.periods){
   let e=periodEnd[per];
