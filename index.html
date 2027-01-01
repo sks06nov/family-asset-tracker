@@ -35,6 +35,11 @@ details.jline{padding:0;margin:10px 0}details.jline>summary{display:block;paddin
 .jbal{margin:0 4px 10px;color:#444;font-size:15px}.jtag{display:inline-block;background:#e8e8ed;border-radius:999px;padding:2px 10px;margin-left:6px;font-size:13px;color:#333}
 .jamt{margin-top:10px}.jsum{width:100%;font-size:16px}.jsum td:first-child{position:static;min-width:180px;max-width:none;white-space:normal}
 .jsum td,.jsum th{text-align:right}.jsum td:first-child,.jsum th:first-child{text-align:left}
+.grp{margin:8px 0;border:1px solid #eee;border-radius:14px;overflow:hidden}
+.grp>summary{min-height:54px;padding:12px 14px;background:#f2f2f7;font-size:18px}
+.grp .gbody{padding:2px 14px 10px 22px}
+.grp .gbody details>summary{min-height:50px;padding:8px 0;font-size:17px}
+.gcount{font-size:14px;color:#666;font-weight:600}
 </style></head><body>
 <header><h1>Finance Tracker</h1><div class="seg" id="profiles"></div><div class="seg" id="tabs"></div></header>
 <main id="app"></main>
@@ -53,6 +58,17 @@ function render(){
  $('#profiles').innerHTML=[...D.profiles.map(p=>[p.id,p.label]),['combined','Combined']].map(([id,l])=>`<button class="${profile===id?'on':''}" onclick="profile='${id}';render()">${l}</button>`).join('');
  $('#tabs').innerHTML=['Current','Trend','Key Events','Setup'].map(t=>`<button class="${tab===t?'on':''}" onclick="tab='${t}';render()">${t}</button>`).join('');
  ({Current:cur,Trend:trend,'Key Events':events,Setup:setup})[tab]()}
+function groupOf(x,a){
+ if(x.id==='fd')return a.institution==='Shriram Finance'?'Shriram Finance FDs':a.institution==='Canara Bank'?'Canara FDs':a.institution+' FDs';
+ if(x.id==='bank')return a.institution==='Canara Bank'?'Canara Bank accounts':a.institution+' Bank accounts';
+ if(x.id==='scss-ppf')return /Senior Citizens/.test(a.label)?'SCSS':'PPF';
+ if(x.id==='mutual-funds'){if(/ETF/.test(a.label))return 'ETFs';
+  if(/Demat/.test(a.label))return 'INDmoney funds';
+  if(/Direct/.test(a.label))return 'Direct funds';
+  if(a.institution==='SBI Mutual Fund')return 'SBI MF';
+  return a.institution+' funds'}
+ if(x.id==='stocks')return 'INDstocks shares';
+ return a.institution||'Other'}
 function cur(){let s=agg(),t=totals(s),th=themeTotals(s);
  let segs=D.themes.filter(x=>th[x.id]),off=0,c=2*Math.PI*70,arcs='';
  segs.forEach((x,i)=>{let f=th[x.id]/t.a;arcs+=`<circle r="70" cx="90" cy="90" fill="none" stroke="${colors[i]}" stroke-width="26" stroke-dasharray="${f*c} ${c}" stroke-dashoffset="${-off*c}"/>`;off+=f});
@@ -60,15 +76,22 @@ function cur(){let s=agg(),t=totals(s),th=themeTotals(s);
  <div class="row"><span>Assets</span><b>${fmt(t.a)}</b></div><div class="row"><span>Liabilities</span><b>${fmt(t.l)}</b></div></div>
  <div class="card"><svg viewBox="0 0 180 180" width="190" style="display:block;margin:auto;transform:rotate(-90deg)">${arcs}</svg><div class="legend">`;
  segs.forEach((x,i)=>html+=`<button onclick="let e=document.getElementById('th-${x.id}');e.open=true;e.scrollIntoView({behavior:'smooth'})"><span class="dot" style="background:${colors[i]}"></span>${x.label}<span style="margin-left:auto" class="amt">${fmt(th[x.id])}</span></button>`);
- html+='</div></div>';
+ html+='</div><p class="sub">Tap a heading below to expand groups, then tap a group to see individual items.</p></div>';
  for(let x of D.themes){let acs=D.accounts.filter(a=>a.theme===x.id&&(profile==='combined'||a.profile===profile));
   if(!acs.length)continue;
-  html+=`<details class="card" id="th-${x.id}" open><summary><span>${x.label}</span><span>${fmt(th[x.id]??null)}</span></summary><div class="body">`;
-  for(let a of acs){let det=(s.details||{})[a.id]||{},v=s.values[a.id];
-   html+=`<details><summary style="font-size:17px;padding:8px 0"><span>${a.label}${a.holder==='Joint'?' · Joint':''}<div class="sub">${det.source||''} · ${det.asOf||''}</div></span><span class="amt">${fmt(v??null)}</span></summary>
-   <div class="sub">${det.note||''}</div>${det.holdings?.length?`<div class="scroll"><table><tr><th>Holding</th><th>Qty/units</th><th>Avg</th><th>Price/NAV</th><th>Invested</th><th>Current</th><th>P&L ₹/%</th></tr>${det.holdings.map(h=>`<tr><td>${h.name}</td><td>${h.qty??'—'}</td><td>${h.avg??'—'}</td><td>${h.price??'—'}</td><td>${fmt(h.invested)}</td><td>${fmt(h.current)}</td><td>${h.pnl==null?'—':fmt(h.pnl)+' / '+h.pnlPct+'%'}</td></tr>`).join('')}</table></div>`:''}</details>`}
+  let groups={};
+  for(let a of acs){let g=groupOf(x,a);(groups[g]=groups[g]||[]).push(a)}
+  html+=`<details class="card" id="th-${x.id}"><summary><span>${x.label} <span class="gcount">(${acs.length} items)</span></span><span>${fmt(th[x.id]??null)}</span></summary><div class="body">`;
+  for(let [g,items] of Object.entries(groups)){
+   let gv=items.reduce((sum,a)=>sum+(s.values[a.id]||0),0),any=items.some(a=>a.id in s.values);
+   html+=`<details class="grp"><summary><span>${g} <span class="gcount">(${items.length})</span></span><span class="amt">${any?fmt(gv):fmt(null)}</span></summary><div class="gbody">`;
+   for(let a of items){let det=(s.details||{})[a.id]||{},v=s.values[a.id];
+    let holder=profile==='combined'?' · '+(a.holder||a.profile):(a.holder==='Joint'?' · Joint':'');
+    html+=`<details><summary><span>${a.label}${holder}<div class="sub">${det.source||''} · ${det.asOf||''}</div></span><span class="amt">${fmt(v??null)}</span></summary>
+    <div class="sub">${det.note||''}</div>${det.holdings?.length?`<div class="scroll"><table><tr><th>Holding</th><th>Qty/units</th><th>Avg</th><th>Price/NAV</th><th>Invested</th><th>Current</th><th>P&L ₹/%</th></tr>${det.holdings.map(h=>`<tr><td>${h.name}</td><td>${h.qty??'—'}</td><td>${h.avg??'—'}</td><td>${h.price??'—'}</td><td>${fmt(h.invested)}</td><td>${fmt(h.current)}</td><td>${h.pnl==null?'—':fmt(h.pnl)+' / '+h.pnlPct+'%'}</td></tr>`).join('')}</table></div>`:''}</details>`}
+   html+='</div></details>'}
   html+='</div></details>'}
- html+=`<details class="card" open><summary><span>Loans & cards</span><span>${fmt(t.l)}</span></summary><div class="body">`;
+ html+=`<details class="card"><summary><span>Loans & cards</span><span>${fmt(t.l)}</span></summary><div class="body">`;
  for(let ln of D.loans.filter(l=>profile==='combined'||l.profile===profile)){let det=(s.details||{})[ln.id]||{};
   html+=`<div class="row"><span>${ln.label}<div class="sub">${det.source||''} · ${det.note||''}</div></span><span class="amt">${fmt(s.loans[ln.id]??null)}</span></div>`}
  $('#app').innerHTML=html+'</div></details>'}
