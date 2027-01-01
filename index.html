@@ -44,6 +44,13 @@ details.jline{padding:0;margin:10px 0}details.jline>summary{display:block;paddin
 .zamt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:right;margin-top:8px}
 .zamt div span{display:block;font-size:13px;color:#666}.zamt b{font-size:18px}
 .zcomp{font-weight:700;margin:14px 0 4px}.zcomp .sub{font-weight:400}
+.cons-person{margin:10px 0;border:1px solid #d9ead9;border-radius:14px;overflow:hidden}
+.cons-person>summary{min-height:56px;padding:13px 14px;background:#eaf6ef;font-size:19px}
+.cons-person .cbody{padding:4px 12px 12px 18px}
+.cons-payer{margin:8px 0;border:1px solid #eee;border-radius:12px;overflow:hidden}
+.cons-payer>summary{min-height:54px;padding:12px 14px;background:#f7f7fa;font-size:18px}
+.cons-payer .cbody{padding:2px 12px 10px 18px}
+.cons-total{white-space:nowrap}
 </style></head><body>
 <header><h1>Finance Tracker</h1><div class="seg" id="profiles"></div><div class="seg" id="tabs"></div></header>
 <main id="app"></main>
@@ -180,11 +187,35 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
   +rawOf(cards('investmentDebit'),'debit')
   +`<div class="zcomp">Own money taken back — reduces the net amount above</div>`
   +rawOf(ownCards,'credit');
+
+ // Consultancy nested view: person -> payer -> every credit.
+ const consNested=rows=>{
+  const payers=['Speed 4 Prefab','Speed 4 Defence','Samved Energy','Shyam VNL'];
+  const tx=rows.map(x=>{let note=x[2]||'';
+   let payer=note.split('→')[0].replace(/\s*\((Canara|HDFC)\)\s*/g,' ').trim();
+   let person=/Suman/.test(note)?'suman':'sudhir';
+   let acct=(note.split('→')[1]||'').trim();
+   return {date:x[0],amt:x[1],note,payer,person,acct,t:Date.parse(x[0])||0}});
+  const tot=f=>tx.filter(f).reduce((a,x)=>a+x.amt,0);
+  let famRows=payers.filter(pay=>tot(x=>x.payer===pay)).map(pay=>
+   `<div class="jrow"><span>${pay}</span><span class="cr"><b>↓ +${fmt(tot(x=>x.payer===pay))}</b></span></div>`).join('');
+  let html=`<div class="zcomp">Consultancy-wise family totals</div>${famRows}
+  <div class="jrow"><span><b>Grand total consultancy</b></span><span class="cr"><b>↓ +${fmt(tot(()=>true))}</b></span></div>
+  <p class="sub">Tap a name, then a consultancy, to see every credit.</p>`;
+  for(let person of profs){
+   let ptx=tx.filter(x=>x.person===person);if(!ptx.length)continue;
+   html+=`<details class="cons-person"><summary><span>${lab[person]}</span><span class="cons-total cr">↓ +${fmt(tot(x=>x.person===person))}</span></summary><div class="cbody">`;
+   for(let pay of payers){
+    let rows2=ptx.filter(x=>x.payer===pay).sort((a,b)=>a.t-b.t);if(!rows2.length)continue;
+    html+=`<details class="cons-payer"><summary><span>${pay} <span class="gcount">· ${rows2.length} credits</span></span><span class="cons-total cr">↓ +${fmt(rows2.reduce((a,x)=>a+x.amt,0))}</span></summary><div class="cbody">
+    <table class="raw">${rows2.map(x=>`<tr><td>${x.date}<div class="sub">${x.acct}</div></td><td class="cr">↓ +${fmt(x.amt)}</td></tr>`).join('')}</table></div></details>`}
+   html+=`<div class="jrow"><span><b>${lab[person]} subtotal</b></span><span class="cr"><b>↓ +${fmt(tot(x=>x.person===person))}</b></span></div></div></details>`}
+  return html};
  let summary=`<h2 class="jperiod">Money summary — net view, zero-sum check (30 months)</h2>
  <p class="sub" style="margin:0 4px 10px">Net view: money taken back from investments is netted against money put in, not shown as income. Tap any head to see the raw transactions under it. <span class="cr"><b>↓ green = money in</b></span>, <span class="dr"><b>↑ red = money out</b></span>. The full gross timeline is below.</p>`
  +head('Money we started with',p=>j.start[p],rawOf(cards('start'),'credit'),'Cash and assets in hand, Jun 2024, before retirement benefits. Loans not subtracted.')
  +head('↓ Retirement money received once',p=>S[p].retirement,rawOf(cards('retirement'),'credit'),'GPF, final payment, commutation, gratuity, welfare fund and last salary — each listed below.')
- +head('↓ Consultancy income',p=>S[p].consultancy,rawOf(cards('consultancy'),'credit'),'Speed 4, Samved Energy and Shyam VNL payments, credit by credit.')
+ +head('↓ Consultancy income',p=>S[p].consultancy,consNested(cards('consultancy').flatMap(c=>c.raw)),'Consultancy-wise under each name — tap to expand.')
  +head('↓ Pension income',p=>S[p].pension,rawOf(cards('pension'),'credit'),'Monthly pension Jul 2024 – Dec 2026, 30 months including DR arrears.')
  +head('↓ Interest received',p=>S[p].interest,intRaw,'SCSS interest, net of TDS, estimate. Other interest only partly measured — see inside.')
  +head('↓ Dividends received',p=>S[p].dividends,divRaw,'Share dividends found in email.')
@@ -243,7 +274,7 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
    <div><span>Suman</span><b>${signed(net(c,'suman'))}</b></div>
    <div><span>Family</span><b>${signed(famNet)}</b></div></div>
    <div class="tap">Tap to see transactions ▾</div></summary>
-   <div class="body"><table class="raw">${c.raw.map(x=>`<tr><td>${x[0]}<div class="sub">${x[2]||''}</div></td><td>${fmt(x[1])}</td></tr>`).join('')}</table></div></details>`}}
+   <div class="body">${c.bucket==='consultancy'&&c.counted?consNested(c.raw):`<table class="raw">${c.raw.map(x=>`<tr><td>${x[0]}<div class="sub">${x[2]||''}</div></td><td>${fmt(x[1])}</td></tr>`).join('')}</table>`}</div></details>`}}
  return html+'<h2 style="margin:22px 4px 4px">Upcoming & past events</h2>'}
 function events(){let today=new Date().toISOString().slice(0,10);
  let ev=D.events.filter(e=>profile==='combined'||e.profile===profile||e.profile==='combined')
