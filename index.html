@@ -80,17 +80,17 @@ function trend(){let cols=[];
  $('#app').innerHTML=html+'</table><p class="sub">Earlier months are partial combined family figures from email evidence; theme split from Dec 2026. Gaps shown as —, never zero. Scroll sideways for older months.</p></div>'}
 
 function journey(){let j=D.journey;if(!j||!j.sections)return'';
- let html=`<div class="card"><div class="muted">${j.period}</div><h2 style="margin:6px 0;font-size:24px">${j.title}</h2><p>${j.note}</p>
+ let html=`<div class="card"><div class="muted">${j.period}</div><h2 style="margin:6px 0;font-size:24px">${j.title}</h2><p>${j.note}</p><p class="sub"><span class="cr"><b>↓ money in</b></span> &nbsp; <span class="dr"><b>↑ money out</b></span> &nbsp; <b>⇄ transfer between Sudhir and Suman</b></p>
  <div class="eq"><div class="jrow"><span><b>Family net worth today</b></span><b>${fmt(j.familyEndNet)}</b></div><p class="sub">${j.reconNote}</p></div></div>`;
  for(let s of j.sections){let bal=s.startNet;
   html+=`<h2 class="jsec">${s.label}</h2><div class="card"><div class="jdate">Starting point · ${s.startDate}</div>
   <div class="jtitle">Starting net worth (measured)</div><div class="jgrid"><div><span>Credit</span><b>—</b></div><div><span>Debit</span><b>—</b></div><div><span>Expected balance</span><b>${fmt(bal)}</b></div></div>
   <p class="sub">${s.startNote}</p></div>`;
   for(let r of s.rows){bal+=(r.credit||0)-(r.debit||0);
-   html+=`<details class="card jline"><summary><div class="jdate">${r.date}</div><div class="jtitle">${r.label}</div>
+   html+=`<details class="card jline"><summary><div class="jdate">${r.date}</div><div class="jtitle">${/transfer/i.test(r.label)?'⇄ ':r.credit?'↓ ':r.debit?'↑ ':''}${r.label}</div>
    ${r.note?`<div class="sub">${r.note}</div>`:''}
-   <div class="jgrid"><div><span>Credit</span><b class="cr">${r.credit?fmt(r.credit):'—'}</b></div>
-   <div><span>Debit</span><b class="dr">${r.debit?fmt(r.debit):'—'}</b></div>
+   <div class="jgrid"><div><span>↓ Credit (money in)</span><b class="cr">${r.credit?'↓ '+fmt(r.credit):'—'}</b></div>
+   <div><span>↑ Debit (money out)</span><b class="dr">${r.debit?'↑ '+fmt(r.debit):'—'}</b></div>
    <div><span>Expected balance</span><b>${bal<0?'−'+fmt(-bal):fmt(bal)}</b></div></div>
    <div class="tap">Tap to see transactions ▾</div></summary><div class="body"><table class="raw">
    ${r.raw.map(x=>`<tr><td>${x[0]}<div class="sub">${x[2]||''}</div></td><td>${fmt(x[1])}</td></tr>`).join('')}
