@@ -280,7 +280,8 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
   ['Interest + dividends (known)',891703,'g'],
   ['Capital gains — booked + unrealised',1882977,'g'],
   ['Loan credit (car loan)',1000000,'g'],
-  ['Other new money',1399451,'g']];
+  ['Other new money',1399451,'g'],
+  ['Other income credits — Central Bank ₹15L, Chennai GPO, CGEGIS, Retirement TFR',2272048,'g']];
  const flowUses=[
   ['Still held today — current assets',27488401,'b'],
   ['Known large outflows — EMI, prepayments, vehicle, tax',4977254,'r'],
@@ -296,7 +297,7 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
  let flowRows='';
  for(let i=0;i<flowTableRows;i++){let a=flowSources[i],b=flowUses[i];
   flowRows+=`<div>${a?a[0]:''}</div><div>${a?fmt(a[1]):''}</div><div>${b?b[0]:''}</div><div>${b?fmt(b[1]):''}</div>`}
- const wf=[['Assets, June 2024',flowSources[0][1],'held'],['+ Retirement benefits, incl. GPF',flowSources[1][1],'green'],['+ Pension & consultancy',flowSources[2][1]+flowSources[3][1],'green'],['+ Interest, dividends & investment gains',flowSources[4][1]+flowSources[5][1],'green'],['+ Car loan received',flowSources[6][1],'green'],['+ Other receipts',flowSources[7][1],'green'],['+ Unexplained difference',flowUnmeasured,'grey'],['− EMI, prepayment, vehicle & tax',-flowUses[1][1],'red'],['− Estimated spending',-flowUses[2][1],'red'],['= Current assets',flowUses[0][1],'held'],['− Loans outstanding',-(j.end.sudhir.loans+j.end.suman.loans),'red'],['= Financial assets less loans',flowUses[0][1]-(j.end.sudhir.loans+j.end.suman.loans),'held']];
+ const wf=[['Assets, June 2024',flowSources[0][1],'held'],['+ Retirement benefits, incl. GPF',flowSources[1][1],'green'],['+ Pension & consultancy',flowSources[2][1]+flowSources[3][1],'green'],['+ Interest, dividends & investment gains',flowSources[4][1]+flowSources[5][1],'green'],['+ Car loan received',flowSources[6][1],'green'],['+ Other receipts',flowSources[7][1],'green'],['+ Other income credits',flowSources[8][1],'green'],['+ Unexplained difference',flowUnmeasured,'grey'],['− EMI, prepayment, vehicle & tax',-flowUses[1][1],'red'],['− Estimated spending',-flowUses[2][1],'red'],['= Current assets',flowUses[0][1],'held'],['− Loans outstanding',-(j.end.sudhir.loans+j.end.suman.loans),'red'],['= Financial assets less loans',flowUses[0][1]-(j.end.sudhir.loans+j.end.suman.loans),'held']];
  const wfMax=Math.max(...wf.map(x=>Math.abs(x[1])));
  const flow=`<div class="card flowcard"><h2>Our money — Jul 2024 to Dec 2026</h2>
  <p class="sub">One waterfall: where we started, what came in, what went out, what is still held. Flat and car value excluded.</p>
