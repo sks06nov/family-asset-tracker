@@ -71,14 +71,7 @@ details.expcat{border-bottom:1px solid #eee}details.expcat>summary{display:block
 .flowstrip div{background:#f7f7fa;border-radius:14px;padding:14px;text-align:center}.flowstrip span{display:block;font-size:14px;color:#666}
 .flowstrip b{display:block;font-size:22px;margin:4px 0}
 @media(max-width:560px){.flowstrip{grid-template-columns:1fr}.flowrow{font-size:17px}}
-.flowcard{background:#f4f1ea;border-radius:16px;padding:16px}
-.flowcard h2{font-size:24px}
-.wfhead{border:1px solid #d8d3c8;border-radius:12px;margin:10px 0;padding:0 12px;background:#fff}
-.wfhead summary{cursor:pointer;padding:13px 0;font-weight:700;display:flex;justify-content:space-between;gap:10px;font-size:18px}
-.wfhead .track{height:22px;background:#eeebe4;border-radius:5px;overflow:hidden;margin:3px 0 10px}
-.wfhead .track{position:relative}.wfhead .track i{display:block;height:100%;position:absolute;top:0}
-.wfhead .track i.green{background:#156b36}.wfhead .track i.red{background:#b3261e}.wfhead .track i.held{background:#14508f}
-.wfhead .track i.grey{background:repeating-linear-gradient(45deg,#777 0 4px,#d0d0d0 4px 9px)}
+.flowcard{background:#f4f1ea;border-radius:16px;padding:16px}.wfhead{border:1px solid #d8d3c8;border-radius:12px;margin:10px 0;padding:0 12px;background:#fff}.wfhead summary{cursor:pointer;padding:13px 0;font-weight:700;display:flex;justify-content:space-between;gap:10px;font-size:18px}.wfhead .track{position:relative;height:22px;background:#eeebe4;border-radius:5px;overflow:hidden;margin:3px 0 10px}.wfhead .track i{display:block;height:100%;position:absolute;top:0}.wfhead .track i.green{background:#156b36}.wfhead .track i.red{background:#b3261e}.wfhead .track i.held{background:#14508f}.wfhead .track i.grey{background:repeating-linear-gradient(45deg,#777 0 4px,#d0d0d0 4px 9px)}
 </style></head><body>
 <header><h1>Finance Tracker</h1><div class="seg" id="profiles"></div><div class="seg" id="tabs"></div></header>
 <main id="app"></main>
@@ -305,13 +298,134 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
  let flowRows='';
  for(let i=0;i<flowTableRows;i++){let a=flowSources[i],b=flowUses[i];
   flowRows+=`<div>${a?a[0]:''}</div><div>${a?fmt(a[1]):''}</div><div>${b?b[0]:''}</div><div>${b?fmt(b[1]):''}</div>`}
- const WFDET={"Assets, June 2024": "Cash and assets in hand before retirement benefits. Sudhir ₹6,65,257 + Suman ₹4,07,411.", "Retirement benefits": "GPF ₹90,74,573 · final payment ₹32,73,000 · commutation ₹42,91,034 · gratuity ₹25,00,000 · welfare ₹15,000 · last salary ₹2,94,862.", "Pension & consultancy": "Pension ₹36,16,157 over 30 months + consultancy ₹26,75,000 (Speed 4, Samved, Shyam VNL).", "Interest, dividends & investment gains": "Known interest/dividends ₹8,91,703 + capital gains booked and unrealised ₹18,82,977. Partly measured.", "Car loan received": "SBI auto loan ₹10,00,000, Apr 2026. Borrowing, not income.", "Other receipts": "Personal receipts and tax refunds. Own capital back excluded.", "Other income credits": "Central Bank ₹15,00,000 · Chennai GPO ₹2,87,244 · CGEGIS ₹2,58,556 · Retirement TFR ₹2,26,248.", "EMI, prepayment, vehicle & tax": "Home-loan EMI and prepayments incl. ₹15,00,000 cheque Aug 2024, Alcazar payments, car EMIs, flat commission, LIC premium, tax.", "Estimated spending": "Statement-based regular expenses ₹47,89,320 over 30 months = ₹1,59,644/month incl. possible lending; ₹1,53,425/month excl. lending.", "Current assets": "Mutual funds, FDs, SCSS, PPF, shares and bank balances at 30 Dec 2026. Flat and car value excluded.", "Loans outstanding": "Home loan ₹21,41,740 + car loan ₹9,04,418 + card ₹1,515, Nov–Dec 2026.", "Financial assets less loans": "Current assets minus loans outstanding."};
- const WFUNEX=`People paying repeatedly: SARVESH ₹1,95,500 · ASHIQ HU ₹1,50,000 · BINFORD ₹1,00,000 · GAJENDRA ₹87,106 · NARENDRA ₹84,954 · TRILOKI ₹69,030 returned · MOLINA D ₹35,000 returned · smaller names ₹68,000 approx.<br>Salary-like: BY SALARY ₹59,700 · For personal use ₹29,710.<br>Refunds/small: Titan ₹19,889 · Prashant rent ₹20,000 · IRCTC ₹16,361 · INB refunds ₹21,560 · BSES ₹8,927.<br>Likely self: DCB ₹84,784 · Canara ₹36,665.<br>Rest: HDFC statements not included, Suman Canara before 2026, missing SBI months, incomplete starting balances.`;
+ const WFDET={"Assets, June 2024": "Sudhir ₹6,65,257 + Suman ₹4,07,411, before retirement benefits.", "Retirement benefits": "GPF, final payment, commutation, gratuity, welfare, last salary.", "Pension & consultancy": "Pension ₹36,16,157 + consultancy ₹26,75,000.", "Interest, dividends": "Known interest/dividends ₹8,91,703 + gains ₹18,82,977, partly measured.", "Car loan": "Borrowing, not income.", "Other receipts": "Personal receipts and tax refunds.", "Other income credits": "Central Bank ₹15L, Chennai GPO, CGEGIS, Retirement TFR.", "EMI, prepayment": "Incl. ₹15,00,000 cheque Aug 2024 home-loan repayment.", "Estimated spending": "₹47,89,320 over 30 months.", "Current assets": "30 Dec 2026, flat/car excluded.", "Loans outstanding": "Home + car loan + card.", "Financial assets": "Current assets minus loans."};
+ const WFUNEX="Sarvesh ₹1,95,500 · Ashiq ₹1,50,000 · Binford ₹1,00,000 · Gajendra ₹87,106 · Narendra ₹84,954 · Triloki/Molina returns · salary-like ₹89,410 · refunds · likely self DCB/Canara · HDFC statements and missing months not yet included.";
  const wf=[['Assets, June 2024',flowSources[0][1],'held'],['+ Retirement benefits, incl. GPF',flowSources[1][1],'green'],['+ Pension & consultancy',flowSources[2][1]+flowSources[3][1],'green'],['+ Interest, dividends & investment gains',flowSources[4][1]+flowSources[5][1],'green'],['+ Car loan received',flowSources[6][1],'green'],['+ Other receipts',flowSources[7][1],'green'],['+ Other income credits',flowSources[8][1],'green'],['+ Unexplained difference',flowUnmeasured,'grey'],['− EMI, prepayment, vehicle & tax',-flowUses[1][1],'red'],['− Estimated spending',-flowUses[2][1],'red'],['= Current assets',flowUses[0][1],'held'],['− Loans outstanding',-(j.end.sudhir.loans+j.end.suman.loans),'red'],['= Financial assets less loans',flowUses[0][1]-(j.end.sudhir.loans+j.end.suman.loans),'held']];
  const wfMax=Math.max(...wf.map(x=>Math.abs(x[1])));
  const flow=`<div class="card flowcard"><h2>Our money — Jul 2024 to Dec 2026</h2>
  <p class="sub">One waterfall: where we started, what came in, what went out, what is still held. Flat and car value excluded.</p>
- ${(()=>{let cum=0;return wf.map(x=>{let start=x[0].startsWith('=')?0:(x[1]>=0?cum:cum+x[1]);if(!x[0].startsWith('='))cum+=x[1];x._l=Math.max(0,start/wfMax*100);let d=Object.entries(WFDET).find(([k])=>x[0].includes(k));return `<details class="wfhead"><summary><span>${x[0]}</span><b>${x[1]<0?'−':''}${fmt(Math.abs(x[1]))}</b></summary><div class="track"><i class="${x[2]}" style="left:${x._l.toFixed(1)}%;width:${Math.max(1.5,Math.abs(x[1])/wfMax*100).toFixed(1)}%"></i></div><div class="sub">${x[0].includes('Unexplained')?WFUNEX:(d?d[1]:'')}</div></details>`}).join('')}
+ ${(()=>{let cum=0;return wf.map(x=>{let st=x[0].startsWith('=')?0:(x[1]>=0?cum:cum+x[1]);if(!x[0].startsWith('='))cum+=x[1];let d=Object.entries(WFDET).find(([k])=>x[0].includes(k));return `<details class="wfhead"><summary><span>${x[0]}</span><b>${x[1]<0?'−':''}${fmt(Math.abs(x[1]))}</b></summary><div class="track"><i class="${x[2]}" style="left:${Math.max(0,st/wfMax*100).toFixed(1)}%;width:${Math.max(1.5,Math.abs(x[1])/wfMax*100).toFixed(1)}%"></i></div><div class="sub">${x[0].includes('Unexplained')?WFUNEX:(d?d[1]:'')}</div></details>`}).join('')})()}
+ <div class="sub" style="padding:8px 4px">
+ <b>People paying repeatedly (clubbed):</b><br>
+ SARVESH ₹1,95,500 (12 credits) · ASHIQ HU ₹1,50,000 (4) · BINFORD ₹1,00,000 (2, one marked Salary) · GAJENDRA ₹87,106 (2) · NARENDRA ₹84,954 (9)<br>
+ TRILOKI ₹69,030 returned (paid out ₹73,152) · MOLINA D ₹35,000 returned (paid out ₹50,010)<br>
+ NIRAJ KU ₹22,726 · GULSHAN ₹15,002 · PREM NATH ₹11,000 · BHASKAR ₹8,295 · RITA SI ₹6,105 · SUSHIL ₹6,100 · RAJ KUMA ₹5,871<br><br>
+ <b>Salary-like, payer unclear:</b> BY SALARY ₹59,700 · For personal use ₹29,710 · Having another SB/CA Account ₹9,887<br><br>
+ <b>Refunds / small income:</b> PRASHANT ForRent ₹20,000 · TITAN COMPANY ₹19,889 · IRCTC refunds ₹16,361 · INB Refund ₹5,390 ×4 · BSES Rajdhani ₹8,927 · RAILYATRI ₹6,693<br><br>
+ <b>Likely self transfers:</b> SUDHIR K via DCB Bank ₹84,784 · SUDHIR KUMAR SINGH via Canara ₹36,665<br><br>
+ Rest of unexplained: HDFC statements not yet included, Suman Canara before 2026, missing SBI months Dec 2024 &amp; Sep 2026, starting PPF/NPS/MOD balances incomplete, interest/gains only partly measured.
+ </div></details>`:`<div class="flowrow"><span>${x[0]}</span><b>${x[1]<0?'−':''}${fmt(Math.abs(x[1]))}</b><div class="flowbar"><i class="${x[2]}" style="width:${Math.max(1.5,Math.abs(x[1])/wfMax*100).toFixed(1)}%"></i></div></div>`).join('')}
+ <div class="flowstrip">
+  <div><span>Money in / month</span><b class="cr">${fmt(Math.round((3616157+2675000)/30))}</b><span>pension + consultancy ÷ 30</span></div>
+  <div><span>Spending / month</span><b class="dr">${fmt(153425)}</b><span>estimated, excl. possible lending</span></div>
+  <div><span>EMI / month now</span><b class="dr">${fmt(68770)}</b><span>home + car</span></div>
+  <div><span>Monthly gap</span><b class="dr">−${fmt(12490)}</b><span>without consultancy: −${fmt(101656)}</span></div>
+ </div>
+ <p class="sub">The grey unexplained difference is not a receipt — it is income, gains and starting assets not yet traced in statements. Spending total ${fmt(flowUses[2][1])} = ${fmt(159644)}/month × 30 including possible lending; ${fmt(153425)}/month excludes lending.</p></div>`;
+
+ let summary=`<h2 class="jperiod">Money summary — net view, zero-sum check (30 months)</h2>
+ <p class="sub" style="margin:0 4px 10px">Net view: money taken back from investments is netted against money put in, not shown as income. Tap any head to see the raw transactions under it. <span class="cr"><b>↓ green = money in</b></span>, <span class="dr"><b>↑ red = money out</b></span>. The full gross timeline is below.</p>`
+ +head('Money we started with',p=>j.start[p],rawOf(cards('start'),'credit'),'Cash and assets in hand, Jun 2024, before retirement benefits. Loans not subtracted.')
+ +head('↓ Retirement money received once',p=>S[p].retirement,rawOf(cards('retirement'),'credit'),'GPF, final payment, commutation, gratuity, welfare fund and last salary — each listed below.')
+ +head('↓ Consultancy income',p=>S[p].consultancy,consNested(cards('consultancy').flatMap(c=>c.raw)),'Consultancy-wise under each name — tap to expand.')
+ +head('↓ Pension income',p=>S[p].pension,rawOf(cards('pension'),'credit'),'Monthly pension Jul 2024 – Dec 2026, 30 months including DR arrears.')
+ +head('↓ Interest received',p=>S[p].interest,intRaw,'SCSS interest, net of TDS, estimate. Other interest only partly measured — see inside.')
+ +head('↓ Dividends received',p=>S[p].dividends,divRaw,'Share dividends found in email.')
+ +head('↓ Other new money received',p=>S[p].other,rawOf(otherCards,'credit')
+   +`<p class="sub">Personal receipts, tax refunds and car-loan borrowing (labelled, not income). Insurance exits, NPS withdrawal and MF/broker redemptions are your own capital coming back, so they are excluded here and netted under investments instead — counted once, not twice. YEIDA (paid ₹7,25,800, refunded ₹7,25,200) and Aspire Automobiles (paid and refunded ₹1,99,499) are paired payments: both sides are excluded from this summary, so they do not distort it. The ₹600 YEIDA form fee falls inside the residual expense estimate.</p>`,
+   'New money only — not your own investment money coming back.')
+ +head('⇄ Transfers between Sudhir and Suman (net)',p=>S[p].transferNet,rawOf(cards('transfer'),'net'),'Money moved between the two of you. Family total is zero — it only changes whose name it is in.')
+ +head('↑ Big known expenses (EMI, car, repayments, tax)',p=>-S[p].large,rawOf(cards('largeDebit'),'debit')+calcRow('Income tax paid 13 Jul 2026 via Ankit Rana — first debit reversed, second stood; reversal is not income',p=>p==='sudhir'?92194:0),'Home-loan prepayments and EMI principal, Alcazar payments, car EMIs, flat commission, LIC premium and tax. Paired YEIDA/Aspire payments are excluded here, matching their excluded refunds.')
+ +head('↑ Fresh money put into investments (net)',p=>-S[p].fresh,freshRaw,'Net of redemptions — the same rupee is not counted twice. Reconciliation inside.')
+ +head('↓ Investment profit (estimate)',p=>S[p].returns,
+   calcRow('Investments today',p=>S[p].curInv)+calcRow('− Investments already held in Jun 2024',p=>-j.startInvestments[p])+calcRow('− Fresh money in investments, net',p=>-S[p].fresh)+calcRow('= Investment profit, derived',p=>S[p].returns)
+   +calcRow('Check: investments at start + fresh money + profit = investments today',p=>j.startInvestments[p]+S[p].fresh+S[p].returns)
+   +`<p class="sub">Memo line — this profit is already inside Investments today, so it is not added again in the cash check below. It is an estimate: market/NAV gains plus accrued amounts, and interest received above may overlap with it.</p>`,
+   'Investments at start + fresh money in + profit = investments today. Memo — not added again.')
+ +head('Investments today',p=>S[p].curInv,
+   calcRow('Investments already held in Jun 2024',p=>j.startInvestments[p])+calcRow('+ Fresh money in investments, net',p=>S[p].fresh)+calcRow('+ Investment profit (estimate)',p=>S[p].returns)+calcRow('= Investments today',p=>S[p].curInv)
+   +calcRow('Money in bank today',p=>j.end[p].bank)+calcRow('Total assets today',p=>j.end[p].assets)+calcRow('Loans outstanding (separate, not subtracted)',p=>j.end[p].loans),
+   'Mutual funds, FDs, SCSS, PPF and shares at 30 Dec 2026.')
+ +head('Money left before regular expenses',p=>S[p].ledger,
+   calcRow('Money we started with',p=>j.start[p])+calcRow('+ All new money received (heads above)',p=>S[p].credits)+calcRow('− Big known expenses, fresh investments and transfers out',p=>-S[p].debits)+calcRow('= Money left before regular expenses',p=>S[p].ledger),
+   'What should have been left in bank if there were no regular household expenses.')
+ +head('↑ Regular expenses — residual cross-check (30 months)',p=>-S[p].residual,
+   calcRow('Money left before regular expenses',p=>S[p].ledger)+calcRow('− Money in bank today',p=>-j.end[p].bank)+calcRow('= Estimated regular expenses',p=>-S[p].residual)
+   +`<p class="sub">Balancing estimate, not a bill-by-bill total. This net view now agrees with the earlier gross view (₹24,12,690) apart from the ₹600 YEIDA form fee: paired YEIDA/Aspire payments and refunds are both excluded, so that ₹600 falls inside this estimate. Fresh investments exclude holdings already owned in Jun 2024, and insurance/NPS money is treated once, as own capital back netted under investments. Flat value excluded; unmeasured interest and baseline gaps remain inside this estimate.</p>`,
+   'Cross-check only. The statement-based estimate below is the main figure.')
+ +head('Money in bank today',p=>j.end[p].bank,
+   calcRow('Bank cash today',p=>j.end[p].bank)+calcRow('Investments today (memo)',p=>S[p].curInv)+calcRow('Total assets today',p=>j.end[p].assets)+calcRow('Loans outstanding (separate, not subtracted)',p=>j.end[p].loans),
+   'Closing bank cash at 30 Dec 2026.')
+ +head('Monthly expense estimate — statement-based (main figure)',p=>p==='sudhir'?stmt.sudhirMonthly:stmt.sumanMonthly,
+   calcRow('Sudhir regular expenses, SBI statements (27 covered months)',p=>p==='sudhir'?stmt.sudhirTotal:0)
+   +calcRow('Sudhir per month',p=>p==='sudhir'?stmt.sudhirMonthly:0)
+   +calcRow('Suman regular expenses, Canara 2026 (12 months)',p=>p==='suman'?stmt.sumanTotal:0)
+   +calcRow('Suman per month, including Manju Tripathi ₹1,25,000',p=>p==='suman'?stmt.sumanMonthly:0)
+   +calcRow('Suman per month, excluding Manju Tripathi',p=>p==='suman'?stmt.sumanExManju:0)
+   +`<p class="sub"><b>Family monthly range: ${fmt(stmt.familyLow)}–${fmt(stmt.familyHigh)}</b>. Central estimate <b>${fmt(stmt.familyCentral)}/month</b> treats Manju Tripathi net of the ₹65,530 received by Sudhir a week later (possible part-return). Method: every bank debit counted as regular expense except investments, transfers between accounts/spouses, MOD sweeps and known large items (EMI, prepayments, vehicle, tax). The 13 Jul 2026 ₹92,194 income-tax payment via Ankit Rana is excluded from regular expense (first debit reversed, second stood; reversal is not income). Coverage gaps: Sudhir Dec 2024 and Sep 2026 statements missing, Dec 2026 not yet issued, HDFC spending unknown, Suman measured on Canara 2026 only — so this is a range, not an exact figure. Residual cross-check from the zero-sum summary: ${fmt(Math.round(fam(p=>S[p].residual)/30))}/month — lower because unmeasured starting assets/income sit inside that balancing figure.</p>`,
+   'From classified bank statements. Family range and method inside.')
+ +`<details class="card zhead"><summary><div class="jtitle">Zero-sum check = ${fmt(zeroCheck)}</div><div class="sub">Everything above adds up exactly. Tap to see the check.</div>${amtGrid(p=>j.start[p]+S[p].credits-S[p].debits-S[p].residual-j.end[p].bank)}<div class="tap">Tap to see transactions ▾</div></summary><div class="body">
+ ${calcRow('Money we started with',p=>j.start[p])}${calcRow('+ All new money received',p=>S[p].credits)}${calcRow('− Big known expenses, fresh investments and transfers out',p=>-S[p].debits)}${calcRow('− Estimated regular expenses',p=>-S[p].residual)}${calcRow('− Money in bank today',p=>-j.end[p].bank)}${calcRow('= Zero-sum check',p=>j.start[p]+S[p].credits-S[p].debits-S[p].residual-j.end[p].bank)}
+ ${calcRow('Memo: investments at start + fresh investments + profit = investments today',p=>j.startInvestments[p]+S[p].fresh+S[p].returns)}
+ <p class="sub">${j.reconNote} Aspire and YEIDA paired payments and refunds are both excluded from this summary (the ₹600 YEIDA form fee falls inside the expense estimate), so they are not income or big expenses here. One IndusInd total differs by ₹1 from its rounded policy rows.</p></div></details>`;
+ // ---- prominent Expense Card: category-wise actuals, side by side ----
+ const exp=j.expense; let buckets='';
+ if(exp){
+  const P=['Sudhir','Suman'],lend=exp.possible_lending||{};
+  const bOf=(person,name)=>exp.persons[person].buckets.find(b=>b.bucket===name)||{total:0,monthly:0,top_payees:[]};
+  const cats=[...new Set(P.flatMap(person=>exp.persons[person].buckets.map(b=>b.bucket)))]
+    .sort((a,b)=>(bOf('Sudhir',b).monthly+bOf('Suman',b).monthly)-(bOf('Sudhir',a).monthly+bOf('Suman',a).monthly));
+  const cell=(total,monthly)=>total?`<div class="expnum"><b class="dr">↑ −${fmt(Math.round(total))}</b><span>${fmt(Math.round(monthly))}/month</span></div>`:'<div class="expnum"><b>—</b><span>none found</span></div>';
+  const payees=(person,name)=>{let b=bOf(person,name),extra='';
+   if(name.startsWith('Family support')&&exp.family_support_top10[person])
+    extra=`<div class="zcomp">Top persons</div><table class="raw">${exp.family_support_top10[person].map(x=>`<tr><td>${x.payee}<div class="sub">${x.payments} payments · ${x.range}</div></td><td class="dr">↑ −${fmt(x.total)}</td></tr>`).join('')}</table>`;
+   return `<div><div class="zcomp">${person}</div>${b.note?`<p class="sub">${b.note}</p>`:''}<table class="raw">${(b.top_payees||[]).map(x=>`<tr><td>${x.payee}</td><td class="dr">↑ −${fmt(Math.round(x.total))}</td></tr>`).join('')||'<tr><td>—</td><td>—</td></tr>'}</table>${extra}</div>`};
+  buckets=`<h2 class="jperiod">Expense Card — category-wise actual expenses</h2>
+  <div class="card expcard"><div class="jtitle">Estimated monthly expenses from actual bank debits</div>
+  <p class="sub">Sudhir: SBI Jul 2024–Nov 2026, 27 covered months. Suman: Canara Jan–Dec 2026, 12 months. Periods differ, so family monthly is Sudhir monthly + Suman monthly; family total is the sum of actuals measured. Tap any category for top payees.</p>
+  <div class="scroll"><div class="expgrid exphead"><div>Category</div><div>Sudhir<br>total · per month</div><div>Suman<br>total · per month</div><div>Family<br>total · per month</div></div>`
+  +cats.map(name=>{let a=bOf('Sudhir',name),b=bOf('Suman',name);
+    return `<details class="expcat"><summary><div class="expgrid"><div><b>${name}</b><div class="tap">Tap for top payees ▾</div></div>${cell(a.total,a.monthly)}${cell(b.total,b.monthly)}${cell(a.total+b.total,a.monthly+b.monthly)}</div></summary>
+    <div class="cbody scroll"><div class="exppay">${payees('Sudhir',name)}${payees('Suman',name)}</div></div></details>`}).join('')
+  +`<div class="expgrid exptotal"><div>Total regular expenses<br><span class="sub">including possible lending</span></div>
+    ${cell(exp.persons.Sudhir.total,exp.persons.Sudhir.monthly)}${cell(exp.persons.Suman.total,exp.persons.Suman.monthly)}
+    ${cell(exp.persons.Sudhir.total+exp.persons.Suman.total,exp.persons.Sudhir.monthly+exp.persons.Suman.monthly)}</div>
+  <div class="expgrid exptotal"><div>Monthly excluding possible lending<br><span class="sub">Molina D, P Suresh, Triloki: ${fmt(lend.Sudhir?.total||0)} over 27 months</span></div>
+    <div class="expnum"><b>${fmt(Math.round(exp.persons.Sudhir.monthly_excl_possible_lending))}/month</b><span>Sudhir</span></div>
+    <div class="expnum"><b>${fmt(Math.round(exp.persons.Suman.monthly_excl_possible_lending))}/month</b><span>Suman</span></div>
+    <div class="expnum"><b>${fmt(Math.round(lend.family_monthly_excl||0))}/month</b><span>Family, full Manju included</span></div></div></div>
+  <p class="sub"><b>Family monthly range including possible lending: ${fmt(lend.family_monthly_range_incl?.[0])}–${fmt(lend.family_monthly_range_incl?.[1])}</b>; central ${fmt(lend.family_monthly_central_incl)}/month treating Manju Tripathi net of the ₹65,530 possible part-return. <b>Excluding possible lending: ${fmt(lend.family_monthly_range_excl?.[0])}–${fmt(lend.family_monthly_range_excl?.[1])}</b>; central ${fmt(lend.family_monthly_central_excl)}/month. Ankit Rana payments are general expenses paid through him; the ₹92,194 tax payment is excluded. UPI Lite top-ups are shown as UPI payments. Gaps: Dec 2024, Sep 2026, Dec 2026 and HDFC spending.</p></div>`;
+ }
+ // ---- shared chronological timeline below the summary ----
+ let periodEnd={},tmp={...j.start};
+ for(let per of j.periods){for(let c of j.timeline.filter(x=>x.period===per&&x.counted))for(let p of profs)tmp[p]+=net(c,p);periodEnd[per]={...tmp}}
+ let html=`<div class="card jcard"><div class="muted">${j.period}</div><h2 style="margin:6px 0;font-size:25px">${j.title}</h2><p>${j.note}</p>
+ <p class="sub"><span class="cr"><b>↓ money in (green)</b></span> &nbsp; <span class="dr"><b>↑ money out (red)</b></span> &nbsp; <b>⇄ transfer / paired</b></p>
+ <div class="eq"><div class="jrow"><span><b>Family assets today</b></span><b>${fmt(j.end.sudhir.assets+j.end.suman.assets)}</b></div>
+ <div class="jrow"><span>Loans outstanding (separate, not subtracted)</span><b>${fmt(j.end.sudhir.loans+j.end.suman.loans)}</b></div></div></div>`
+  +flow+hero+summary+buckets
+ +`<h2 class="jperiod">Full timeline — in date order</h2><p class="sub" style="margin:0 4px 10px">The same money, event by event. Tap any card for raw transactions.</p>`;
+ for(let per of j.periods){
+  let e=periodEnd[per];
+  html+=`<h2 class="jperiod">${per}</h2><div class="jbal">Expected balance at period end · Sudhir <b>${fmt(e.sudhir)}</b> · Suman <b>${fmt(e.suman)}</b> · Family <b>${fmt(e.sudhir+e.suman)}</b></div>`;
+  for(let c of j.timeline.filter(x=>x.period===per)){
+   let famNet=net(c,'sudhir')+net(c,'suman');
+   let arrow=/⇄|↓|↑/.test(c.title)?'':(c.bucket==='transfer'||c.bucket==='paired'?'⇄ ':famNet>0?'↓ ':famNet<0?'↑ ':'');
+   html+=`<details class="card jcard ${c.wide?'jwide':''}"><summary>
+   <div class="jdate">${c.date} <span class="jtag">${c.profile==='both'?'Sudhir + Suman':lab[c.profile]}</span></div>
+   <div class="jtitle">${arrow}${c.title}</div>${c.note?`<div class="sub">${c.note}</div>`:''}
+   <div class="jgrid jamt"><div><span>Sudhir</span><b>${signed(net(c,'sudhir'))}</b></div>
+   <div><span>Suman</span><b>${signed(net(c,'suman'))}</b></div>
+   <div><span>Family</span><b>${signed(famNet)}</b></div></div>
+   <div class="tap">Tap to see transactions ▾</div></summary>
+   <div class="body">${c.bucket==='consultancy'&&c.counted?consNested(c.raw):`<table class="raw">${c.raw.map(x=>`<tr><td>${x[0]}<div class="sub">${x[2]||''}</div></td><td>${fmt(x[1])}</td></tr>`).join('')}</table>`}</div></details>`}}
+ return html+'<h2 style="margin:22px 4px 4px">Upcoming & past events</h2>'}
+function events(){let today=new Date().toISOString().slice(0,10);
+ let ev=D.events.filter(e=>profile==='combined'||e.profile===profile||e.profile==='combined')
+  .sort((a,b)=>(a.status===b.status?a.date.localeCompare(b.date):a.status==='upcoming'?-1:1));
+ $('#app').innerHTML=journey()+ev.map(e=>{let days=(new Date(e.date)-new Date(today))/864e5;
+  return `<div class="card ${e.status==='upcoming'&&days<0?'over':e.status==='upcoming'&&days<=30?'due':''}"><b>${e.title}</b>
+  <div class="sub">${e.date} · ${e.category} · ${e.status}${e.amount?' · '+fmt(e.amount):''}</div><div>${e.note||''}</div></div>`}).join('')}
 function setup(){$('#app').innerHTML=`<div class="card"><h2>Setup</h2>
  <p>Data source: private GitHub repo <b>sks06nov/family-asset-report</b>, file <b>data/finance.json</b>, fetched on this device after unlock. This public page holds no financial data. The token is never stored; stay-unlocked caches only the data copy on this device for 365 days.</p>
  <p class="sub">Gaps: ${Object.entries(D.profileSync).map(([k,v])=>k+': '+v.gaps.join(', ')).join(' · ')}</p>
