@@ -1,38 +1,97 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Family Finance Tracker</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="data:image/png;base64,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GJRJ42CMbT2QxHnC8xHLZPx47PYzbxwnvjpznu9uS19v3+hge37A1LxxMMbeSuG98Hgh4ld2/DxTU8eReS6H881YHu7ZJ3LibL32GI2p42CMbTu4k/OEX0cst9c/1drnb9V+R/Oyi8ou8ZwwoFe/iPGheu0xFLPHoSjKWwd4LzzWRa6wyw8TtcNfSa3P/p71ryslPCc84us3d9wMvfYYB+JgNsWWcPB9zkPWRa6wv5e3IA7GGDt0+lhJOddnbA3u4z/nqRC99hgE4mCMsRabLSGV98JjfVSsnV14II5WB3LTOd+3eki/gaFPTtFrjxEgjlbNLS1vp37Aecj6qFhdxhgE4vjR/hNpV6rKeU541C/g6dHBOs0RD3H8qKmlOfHQnzkPeTHSfi48EMc99mQfqqjmem3cSP9h0x6foNcesRDHPRqbGhPTeC881ket1GWMcHb7Knvgh0sOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOICEOIP0PSngROVzdaxQAAAAASUVORK5CYII="><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finance Tracker"><meta name="theme-color" content="#14532d">
-<style>body{margin:0;background:#f5f5f7;font-family:system-ui,-apple-system,sans-serif;font-size:20px;color:#1c2733}main{max-width:560px;margin:10vh auto;padding:20px}.card{background:#fff;border:1px solid #e2e2e6;border-radius:20px;padding:28px}h1{font-size:32px;margin:0 0 10px}p{color:#5b6b7a}input[type=password]{font:inherit;width:100%;box-sizing:border-box;padding:15px;border:1.5px solid #b9c2cc;border-radius:12px;margin:12px 0}label{display:flex;gap:10px;align-items:center;margin:14px 0}input[type=checkbox]{width:24px;height:24px}button{font:inherit;width:100%;padding:15px;border:0;border-radius:12px;background:#14532d;color:#fff;font-weight:700;cursor:pointer}#err{color:#9b2c2c;min-height:28px}.bar{display:flex;justify-content:space-between;align-items:center;background:#14532d;color:#fff;padding:10px 16px;font-weight:700}.bar button{width:auto;padding:8px 14px;background:#fff;color:#14532d}iframe{border:0;width:100vw;height:calc(100vh - 52px);display:block}</style></head>
-<body><main id="gate"><div class="card"><h1>Family Finance Tracker</h1>
-<p>Paste your GitHub token to open the tracker. The token is used only on this device to read your private repository, and is not stored.</p>
-<input id="tok" type="password" autocomplete="off" placeholder="GitHub token" aria-label="GitHub token">
-<label><input id="keep" type="checkbox" checked> Keep unlocked on this device for 365 days</label>
-<button id="open">Open tracker</button><p id="err"></p>
-<p style="font-size:17px">Without a valid token for the private repository, the tracker cannot be opened.</p></div></main>
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Finance Tracker</title><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0a7a42"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.45 -apple-system,system-ui;background:#f2f2f7;color:#111;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:rgba(242,242,247,.92);backdrop-filter:blur(12px);padding:10px 14px 8px}
+h1{font-size:24px;margin:4px 0 10px}.seg{display:flex;background:#e3e3e8;border-radius:12px;padding:3px;margin-bottom:8px}
+.seg button{flex:1;min-height:50px;border:0;background:transparent;border-radius:9px;font-size:16px;font-weight:600}
+.seg button.on{background:#fff;box-shadow:0 1px 4px #0002}main{padding:6px 14px 40px;max-width:760px;margin:auto}
+.card{background:#fff;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 1px 3px #0001}
+.hero{font-size:38px;font-weight:800}.muted{color:#666}.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #eee}
+details.card{padding:0}summary{min-height:56px;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-weight:700;font-size:19px;cursor:pointer;list-style:none}
+details .body{padding:0 18px 14px}.sub{font-size:14px;color:#666}.amt{font-weight:700;white-space:nowrap}
+table{border-collapse:collapse;font-size:15px}th,td{padding:9px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{position:sticky;left:0;background:#fff;text-align:left;min-width:92px;max-width:92px;white-space:normal;font-weight:600}
+.scroll{overflow-x:auto}.legend button{display:flex;width:100%;min-height:50px;align-items:center;gap:10px;border:0;background:none;font-size:17px;text-align:left}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}.due{border-left:5px solid #e67e22}.over{border-left:5px solid #d32f2f}
+input{width:100%;min-height:54px;font-size:17px;padding:12px;border:1px solid #ccc;border-radius:12px;margin:8px 0}
+.btn{width:100%;min-height:56px;border:0;border-radius:14px;background:#0a7a42;color:#fff;font-size:18px;font-weight:700;margin:8px 0}
+.btn.alt{background:#e8e8ed;color:#111}label{display:flex;gap:10px;align-items:center;min-height:50px}
+</style></head><body>
+<header><h1>Finance Tracker</h1><div class="seg" id="profiles"></div><div class="seg" id="tabs"></div></header>
+<main id="app"></main>
 <script>
-const KEY='family_tracker_html',EXP='family_tracker_expiry';
-function show(html){
- document.body.innerHTML='<div class="bar"><span>Family Finance Tracker</span><button id="lock">Lock</button></div>';
- const f=document.createElement('iframe');f.srcdoc=html;document.body.appendChild(f);
- document.getElementById('lock').onclick=()=>{localStorage.removeItem(KEY);localStorage.removeItem(EXP);location.reload()};
-}
-const cached=localStorage.getItem(KEY),exp=+localStorage.getItem(EXP);
-if(cached&&exp>Date.now()){show(cached)}
-document.getElementById('open').onclick=async()=>{
- const err=document.getElementById('err');err.textContent='Checking token…';
- try{
-  const tok=document.getElementById('tok').value.replace(/\s+/g,'');
-  const u=await fetch('https://api.github.com/user',{headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json'}});
-  if(!u.ok)throw new Error('token check '+u.status);
-  const uj=await u.json();err.textContent='Token OK for '+uj.login+'. Opening tracker…';
-  let r=await fetch('https://api.github.com/repos/sks06nov/family-asset-report/contents/index.html',{headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github.raw+json'}});
-  let html;
-  if(r.ok){html=await r.text()}else{
-    const status=r.status;
-    r=await fetch('https://api.github.com/repos/sks06nov/family-asset-report/contents/index.html',{headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json'}});
-    if(!r.ok)throw new Error('GitHub error '+status+'/'+r.status);
-    const j=await r.json();
-    html=new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),c=>c.charCodeAt(0)));
-  }
-  if(document.getElementById('keep').checked){localStorage.setItem(KEY,html);localStorage.setItem(EXP,Date.now()+365*24*60*60*1000)}
-  show(html);
- }catch(e){err.textContent='Could not open ('+e.message+'). Check the token was copied fully and has Contents Read-only access to family-asset-report.'}
-};
+let D=null,profile='combined',tab='Current';
+const $=s=>document.querySelector(s),fmt=n=>n==null?'— (gap)':'₹'+Math.round(n).toLocaleString('en-IN');
+const colors=['#0a7a42','#007aff','#ff9500','#af52de','#ff3b30','#5ac8fa'];
+function latest(p){return [...D.snapshots].filter(s=>s.profile===p).sort((a,b)=>a.date.localeCompare(b.date)).pop()}
+function agg(){if(profile!=='combined')return latest(profile);
+ let v={},l={},det={};
+ for(let p of D.profiles){let s=latest(p.id);Object.assign(v,s.values);Object.assign(l,s.loans);Object.assign(det,s.details)}
+ return {values:v,loans:l,details:det,date:'2026-12-30'}}
+function totals(s){let a=Object.values(s.values).reduce((x,y)=>x+y,0),l=Object.values(s.loans||{}).reduce((x,y)=>x+y,0);return{a,l,net:a-l}}
+function themeTotals(s){let t={};for(let ac of D.accounts){if(ac.id in s.values)t[ac.theme]=(t[ac.theme]||0)+s.values[ac.id]}return t}
+function render(){
+ $('#profiles').innerHTML=[...D.profiles.map(p=>[p.id,p.label]),['combined','Combined']].map(([id,l])=>`<button class="${profile===id?'on':''}" onclick="profile='${id}';render()">${l}</button>`).join('');
+ $('#tabs').innerHTML=['Current','Trend','Key Events','Setup'].map(t=>`<button class="${tab===t?'on':''}" onclick="tab='${t}';render()">${t}</button>`).join('');
+ ({Current:cur,Trend:trend,'Key Events':events,Setup:setup})[tab]()}
+function cur(){let s=agg(),t=totals(s),th=themeTotals(s);
+ let segs=D.themes.filter(x=>th[x.id]),off=0,c=2*Math.PI*70,arcs='';
+ segs.forEach((x,i)=>{let f=th[x.id]/t.a;arcs+=`<circle r="70" cx="90" cy="90" fill="none" stroke="${colors[i]}" stroke-width="26" stroke-dasharray="${f*c} ${c}" stroke-dashoffset="${-off*c}"/>`;off+=f});
+ let html=`<div class="card"><div class="muted">Net worth · as of ${s.date}</div><div class="hero">${fmt(t.net)}</div>
+ <div class="row"><span>Assets</span><b>${fmt(t.a)}</b></div><div class="row"><span>Liabilities</span><b>${fmt(t.l)}</b></div></div>
+ <div class="card"><svg viewBox="0 0 180 180" width="190" style="display:block;margin:auto;transform:rotate(-90deg)">${arcs}</svg><div class="legend">`;
+ segs.forEach((x,i)=>html+=`<button onclick="let e=document.getElementById('th-${x.id}');e.open=true;e.scrollIntoView({behavior:'smooth'})"><span class="dot" style="background:${colors[i]}"></span>${x.label}<span style="margin-left:auto" class="amt">${fmt(th[x.id])}</span></button>`);
+ html+='</div></div>';
+ for(let x of D.themes){let acs=D.accounts.filter(a=>a.theme===x.id&&(profile==='combined'||a.profile===profile));
+  if(!acs.length)continue;
+  html+=`<details class="card" id="th-${x.id}" open><summary><span>${x.label}</span><span>${fmt(th[x.id]??null)}</span></summary><div class="body">`;
+  for(let a of acs){let det=(s.details||{})[a.id]||{},v=s.values[a.id];
+   html+=`<details><summary style="font-size:17px;padding:8px 0"><span>${a.label}${a.holder==='Joint'?' · Joint':''}<div class="sub">${det.source||''} · ${det.asOf||''}</div></span><span class="amt">${fmt(v??null)}</span></summary>
+   <div class="sub">${det.note||''}</div>${det.holdings?.length?`<div class="scroll"><table><tr><th>Holding</th><th>Qty/units</th><th>Avg</th><th>Price/NAV</th><th>Invested</th><th>Current</th><th>P&L ₹/%</th></tr>${det.holdings.map(h=>`<tr><td>${h.name}</td><td>${h.qty??'—'}</td><td>${h.avg??'—'}</td><td>${h.price??'—'}</td><td>${fmt(h.invested)}</td><td>${fmt(h.current)}</td><td>${h.pnl==null?'—':fmt(h.pnl)+' / '+h.pnlPct+'%'}</td></tr>`).join('')}</table></div>`:''}</details>`}
+  html+='</div></details>'}
+ html+=`<details class="card" open><summary><span>Loans & cards</span><span>${fmt(t.l)}</span></summary><div class="body">`;
+ for(let ln of D.loans.filter(l=>profile==='combined'||l.profile===profile)){let det=(s.details||{})[ln.id]||{};
+  html+=`<div class="row"><span>${ln.label}<div class="sub">${det.source||''} · ${det.note||''}</div></span><span class="amt">${fmt(s.loans[ln.id]??null)}</span></div>`}
+ $('#app').innerHTML=html+'</div></details>'}
+function trend(){let cols=[];
+ if(profile==='combined'){cols=D.snapshots.filter(s=>s.profile==='combined').map(s=>({label:s.date.slice(0,7),a:s.assetsTotal,l:s.loansTotal,net:s.loansTotal==null?null:s.assetsTotal-s.loansTotal,th:{}}));
+  let s=agg(),t=totals(s);cols.push({label:'2026-12',a:t.a,l:t.l,net:t.net,th:themeTotals(s)})}
+ else{let s=latest(profile),t=totals(s);cols=[{label:s.date.slice(0,7),a:t.a,l:t.l,net:t.net,th:themeTotals(s)}]}
+ let row=(label,f,bold)=>`<tr${bold?' style="font-weight:800"':''}><td>${label}</td>${cols.map((c,i)=>`<td>${fmt(f(c,i))}</td>`).join('')}</tr>`;
+ let html=`<div class="card scroll"><table><tr><th></th>${cols.map(c=>`<th>${c.label}</th>`).join('')}</tr>`;
+ html+=row('Net worth',c=>c.net,true);
+ for(let x of D.themes)html+=row(x.label,c=>c.th[x.id]??null);
+ html+=row('Assets',c=>c.a,true)+row('Liabilities',c=>c.l);
+ html+=row('Change vs previous',(c,i)=>i&&c.net!=null&&cols[i-1].net!=null?c.net-cols[i-1].net:null);
+ $('#app').innerHTML=html+'</table><p class="sub">Earlier months are partial combined family figures from email evidence; theme split from Dec 2026. Gaps shown as —, never zero. Scroll sideways for older months.</p></div>'}
+function events(){let today=new Date().toISOString().slice(0,10);
+ let ev=D.events.filter(e=>profile==='combined'||e.profile===profile||e.profile==='combined')
+  .sort((a,b)=>(a.status===b.status?a.date.localeCompare(b.date):a.status==='upcoming'?-1:1));
+ $('#app').innerHTML=ev.map(e=>{let days=(new Date(e.date)-new Date(today))/864e5;
+  return `<div class="card ${e.status==='upcoming'&&days<0?'over':e.status==='upcoming'&&days<=30?'due':''}"><b>${e.title}</b>
+  <div class="sub">${e.date} · ${e.category} · ${e.status}${e.amount?' · '+fmt(e.amount):''}</div><div>${e.note||''}</div></div>`}).join('')}
+function setup(){$('#app').innerHTML=`<div class="card"><h2>Setup</h2>
+ <p>Data source: private GitHub repo <b>sks06nov/family-asset-report</b>, file <b>data/finance.json</b>, fetched on this device after unlock. This public page holds no financial data. The token is never stored; stay-unlocked caches only the data copy on this device for 365 days.</p>
+ <p class="sub">Gaps: ${Object.entries(D.profileSync).map(([k,v])=>k+': '+v.gaps.join(', ')).join(' · ')}</p>
+ <button class="btn" onclick="lock()">Lock & remove cached data</button>
+ <button class="btn alt" onclick="lock()">Refresh data (re-enter token)</button></div>`}
+function lock(){localStorage.removeItem('ft-data');localStorage.removeItem('ft-exp');location.reload()}
+async function unlock(){let tok=$('#tok').value.trim(),stay=$('#stay').checked;$('#msg').textContent='Loading…';
+ try{let r=await fetch('https://api.github.com/repos/sks06nov/family-asset-report/contents/data/finance.json',
+  {headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github.raw+json'}});
+  if(!r.ok)throw new Error(r.status);D=await r.json();
+  if(stay){localStorage.setItem('ft-data',JSON.stringify(D));localStorage.setItem('ft-exp',Date.now()+365*864e5)}
+  render()}catch(e){$('#msg').textContent='Could not load data ('+e.message+'). Check the token has Contents read access to the private repo.'}}
+function lockScreen(){$('#profiles').innerHTML='';$('#tabs').innerHTML='';
+ $('#app').innerHTML=`<div class="card"><h2>Unlock</h2><p>Paste your GitHub token. It is used only on this device to read the private data file and is never stored.</p>
+ <input id="tok" type="password" placeholder="GitHub token" autocomplete="off">
+ <label><input type="checkbox" id="stay" style="width:26px;height:26px"> Keep unlocked on this device for 365 days</label>
+ <button class="btn" onclick="unlock()">Unlock</button><p id="msg" class="muted"></p></div>`}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+let cached=localStorage.getItem('ft-data');
+if(cached&&+localStorage.getItem('ft-exp')>Date.now()){D=JSON.parse(cached);render()}else lockScreen();
 </script></body></html>
