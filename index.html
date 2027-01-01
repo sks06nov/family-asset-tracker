@@ -51,6 +51,14 @@ details.jline{padding:0;margin:10px 0}details.jline>summary{display:block;paddin
 .cons-payer>summary{min-height:54px;padding:12px 14px;background:#f7f7fa;font-size:18px}
 .cons-payer .cbody{padding:2px 12px 10px 18px}
 .cons-total{white-space:nowrap}
+.expcard{border:2px solid #0a7a42;background:#fbfffc;padding:18px}
+.expgrid{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:10px;align-items:center;min-width:680px}
+.exphead{font-size:14px;color:#666;font-weight:700;text-align:right;padding:8px 0;border-bottom:2px solid #d9ead9}
+.exphead div:first-child{text-align:left}.expnum{text-align:right}.expnum b{display:block;font-size:18px}.expnum span{font-size:13px;color:#666}
+details.expcat{border-bottom:1px solid #eee}details.expcat>summary{display:block;padding:12px 0;min-height:56px}
+.expcat .cbody{padding:4px 0 14px}.exppay{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-width:680px}
+.exptotal{border-top:2px solid #0a7a42;margin-top:6px;padding-top:12px;font-weight:700}
+
 </style></head><body>
 <header><h1>Finance Tracker</h1><div class="seg" id="profiles"></div><div class="seg" id="tabs"></div></header>
 <main id="app"></main>
@@ -295,20 +303,34 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
  ${calcRow('Money we started with',p=>j.start[p])}${calcRow('+ All new money received',p=>S[p].credits)}${calcRow('− Big known expenses, fresh investments and transfers out',p=>-S[p].debits)}${calcRow('− Estimated regular expenses',p=>-S[p].residual)}${calcRow('− Money in bank today',p=>-j.end[p].bank)}${calcRow('= Zero-sum check',p=>j.start[p]+S[p].credits-S[p].debits-S[p].residual-j.end[p].bank)}
  ${calcRow('Memo: investments at start + fresh investments + profit = investments today',p=>j.startInvestments[p]+S[p].fresh+S[p].returns)}
  <p class="sub">${j.reconNote} Aspire and YEIDA paired payments and refunds are both excluded from this summary (the ₹600 YEIDA form fee falls inside the expense estimate), so they are not income or big expenses here. One IndusInd total differs by ₹1 from its rounded policy rows.</p></div></details>`;
- // ---- expense buckets from classified statements ----
+ // ---- prominent Expense Card: category-wise actuals, side by side ----
  const exp=j.expense; let buckets='';
- if(exp){buckets=`<h2 class="jperiod">Regular expenses by bucket — from bank statements</h2>
- <p class="sub" style="margin:0 4px 10px">Sudhir: SBI Jul 2024–Nov 2026, 27 covered months, ${fmt(stmt.sudhirTotal)} (${fmt(stmt.sudhirMonthly)}/month). Suman: Canara 2026, ${fmt(stmt.sumanTotal)} (${fmt(stmt.sumanMonthly)}/month; ${fmt(stmt.sumanExManju)}/month excluding Manju Tripathi). Wallet top-ups are shown as UPI payments (UPI Lite via Paytm). Tap a person, then a bucket.</p>`;
-  for(let person of ['Sudhir','Suman']){let v=exp.persons[person];
-   buckets+=`<details class="card zhead"><summary><div class="jtitle">${person} — expense buckets</div><div class="sub">${exp.coverage[person]}</div><div class="zamt"><div><span>Total</span><b>${signed(-Math.round(v.total))}</b></div><div><span>Per month</span><b>${signed(-Math.round(v.monthly))}</b></div><div><span>Months</span><b>${v.months}</b></div></div><div class="tap">Tap to see buckets ▾</div></summary><div class="body">`;
-   for(let b of v.buckets){if(!b.total)continue;
-    let extra='';
-    if(b.bucket.startsWith('Family support')&&exp.family_support_top10[person])
-     extra=`<div class="zcomp">Top 10 persons</div><table class="raw">${exp.family_support_top10[person].map(x=>`<tr><td>${x.payee}<div class="sub">${x.payments} payments · ${x.range}</div></td><td class="dr">↑ −${fmt(x.total)}</td></tr>`).join('')}</table>`;
-    buckets+=`<details class="cons-payer"><summary><span>${b.bucket} <span class="gcount">· ${b.pct}%</span></span><span class="cons-total dr">↑ −${fmt(Math.round(b.total))}</span></summary><div class="cbody">
-    <div class="jrow"><span>Per month</span><b>${fmt(Math.round(b.monthly))}</b></div>
-    <table class="raw">${(b.top_payees||[]).map(x=>`<tr><td>${x.payee}</td><td class="dr">↑ −${fmt(Math.round(x.total))}</td></tr>`).join('')}</table>${extra}</div></details>`}
-   buckets+='</div></details>'}}
+ if(exp){
+  const P=['Sudhir','Suman'],lend=exp.possible_lending||{};
+  const bOf=(person,name)=>exp.persons[person].buckets.find(b=>b.bucket===name)||{total:0,monthly:0,top_payees:[]};
+  const cats=[...new Set(P.flatMap(person=>exp.persons[person].buckets.map(b=>b.bucket)))]
+    .sort((a,b)=>(bOf('Sudhir',b).monthly+bOf('Suman',b).monthly)-(bOf('Sudhir',a).monthly+bOf('Suman',a).monthly));
+  const cell=(total,monthly)=>total?`<div class="expnum"><b class="dr">↑ −${fmt(Math.round(total))}</b><span>${fmt(Math.round(monthly))}/month</span></div>`:'<div class="expnum"><b>—</b><span>none found</span></div>';
+  const payees=(person,name)=>{let b=bOf(person,name),extra='';
+   if(name.startsWith('Family support')&&exp.family_support_top10[person])
+    extra=`<div class="zcomp">Top persons</div><table class="raw">${exp.family_support_top10[person].map(x=>`<tr><td>${x.payee}<div class="sub">${x.payments} payments · ${x.range}</div></td><td class="dr">↑ −${fmt(x.total)}</td></tr>`).join('')}</table>`;
+   return `<div><div class="zcomp">${person}</div>${b.note?`<p class="sub">${b.note}</p>`:''}<table class="raw">${(b.top_payees||[]).map(x=>`<tr><td>${x.payee}</td><td class="dr">↑ −${fmt(Math.round(x.total))}</td></tr>`).join('')||'<tr><td>—</td><td>—</td></tr>'}</table>${extra}</div>`};
+  buckets=`<h2 class="jperiod">Expense Card — category-wise actual expenses</h2>
+  <div class="card expcard"><div class="jtitle">Estimated monthly expenses from actual bank debits</div>
+  <p class="sub">Sudhir: SBI Jul 2024–Nov 2026, 27 covered months. Suman: Canara Jan–Dec 2026, 12 months. Periods differ, so family monthly is Sudhir monthly + Suman monthly; family total is the sum of actuals measured. Tap any category for top payees.</p>
+  <div class="scroll"><div class="expgrid exphead"><div>Category</div><div>Sudhir<br>total · per month</div><div>Suman<br>total · per month</div><div>Family<br>total · per month</div></div>`
+  +cats.map(name=>{let a=bOf('Sudhir',name),b=bOf('Suman',name);
+    return `<details class="expcat"><summary><div class="expgrid"><div><b>${name}</b><div class="tap">Tap for top payees ▾</div></div>${cell(a.total,a.monthly)}${cell(b.total,b.monthly)}${cell(a.total+b.total,a.monthly+b.monthly)}</div></summary>
+    <div class="cbody scroll"><div class="exppay">${payees('Sudhir',name)}${payees('Suman',name)}</div></div></details>`}).join('')
+  +`<div class="expgrid exptotal"><div>Total regular expenses<br><span class="sub">including possible lending</span></div>
+    ${cell(exp.persons.Sudhir.total,exp.persons.Sudhir.monthly)}${cell(exp.persons.Suman.total,exp.persons.Suman.monthly)}
+    ${cell(exp.persons.Sudhir.total+exp.persons.Suman.total,exp.persons.Sudhir.monthly+exp.persons.Suman.monthly)}</div>
+  <div class="expgrid exptotal"><div>Monthly excluding possible lending<br><span class="sub">Molina D, P Suresh, Triloki: ${fmt(lend.Sudhir?.total||0)} over 27 months</span></div>
+    <div class="expnum"><b>${fmt(Math.round(exp.persons.Sudhir.monthly_excl_possible_lending))}/month</b><span>Sudhir</span></div>
+    <div class="expnum"><b>${fmt(Math.round(exp.persons.Suman.monthly_excl_possible_lending))}/month</b><span>Suman</span></div>
+    <div class="expnum"><b>${fmt(Math.round(lend.family_monthly_excl||0))}/month</b><span>Family, full Manju included</span></div></div></div>
+  <p class="sub"><b>Family monthly range including possible lending: ${fmt(lend.family_monthly_range_incl?.[0])}–${fmt(lend.family_monthly_range_incl?.[1])}</b>; central ${fmt(lend.family_monthly_central_incl)}/month treating Manju Tripathi net of the ₹65,530 possible part-return. <b>Excluding possible lending: ${fmt(lend.family_monthly_range_excl?.[0])}–${fmt(lend.family_monthly_range_excl?.[1])}</b>; central ${fmt(lend.family_monthly_central_excl)}/month. Ankit Rana payments are general expenses paid through him; the ₹92,194 tax payment is excluded. UPI Lite top-ups are shown as UPI payments. Gaps: Dec 2024, Sep 2026, Dec 2026 and HDFC spending.</p></div>`;
+ }
  // ---- shared chronological timeline below the summary ----
  let periodEnd={},tmp={...j.start};
  for(let per of j.periods){for(let c of j.timeline.filter(x=>x.period===per&&x.counted))for(let p of profs)tmp[p]+=net(c,p);periodEnd[per]={...tmp}}
