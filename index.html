@@ -393,7 +393,7 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
  <div class="eq"><div class="jrow"><span><b>Family assets today</b></span><b>${fmt(j.end.sudhir.assets+j.end.suman.assets)}</b></div>
  <div class="jrow"><span>Loans outstanding (separate, not subtracted)</span><b>${fmt(j.end.sudhir.loans+j.end.suman.loans)}</b></div></div></div>`
   +flow+hero+summary+buckets
- +`<h2 class="jperiod">Full timeline — in date order</h2><p class="sub" style="margin:0 4px 10px">The same money, event by event. Tap any card for raw transactions.</p>`;
+ +`<h2 class="jperiod" id="tl">Full timeline — in date order</h2><p class="sub" style="margin:0 4px 10px">The same money, event by event. Tap any card for raw transactions.</p>`;
  for(let per of j.periods){
   let e=periodEnd[per];
   html+=`<h2 class="jperiod">${per}</h2><div class="jbal">Expected balance at period end · Sudhir <b>${fmt(e.sudhir)}</b> · Suman <b>${fmt(e.suman)}</b> · Family <b>${fmt(e.sudhir+e.suman)}</b></div>`;
@@ -408,7 +408,7 @@ function journey(){let j=D.journey;if(!j||!j.timeline)return'';
    <div><span>Family</span><b>${signed(famNet)}</b></div></div>
    <div class="tap">Tap to see transactions ▾</div></summary>
    <div class="body">${c.bucket==='consultancy'&&c.counted?consNested(c.raw):`<table class="raw">${c.raw.map(x=>`<tr><td>${x[0]}<div class="sub">${x[2]||''}</div></td><td>${fmt(x[1])}</td></tr>`).join('')}</table>`}</div></details>`}}
- return html+'<h2 id="tl" style="margin:22px 4px 4px">Timeline & upcoming & past events</h2>'}
+ return html+'<h2 style="margin:22px 4px 4px">Upcoming & past events</h2>'}
 function events(){let today=new Date().toISOString().slice(0,10);
  let ev=D.events.filter(e=>profile==='combined'||e.profile===profile||e.profile==='combined')
   .sort((a,b)=>(a.status===b.status?a.date.localeCompare(b.date):a.status==='upcoming'?-1:1));
