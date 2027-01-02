@@ -4,7 +4,7 @@
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#0a7a42"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-*{box-sizing:border-box}body{margin:0;font:17px/1.45 -apple-system,system-ui;background:#f2f2f7;color:#111;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+*{box-sizing:border-box}body{margin:0;font:18px/1.5 -apple-system,system-ui;background:#f2f2f7;color:#111;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 header{position:sticky;top:0;z-index:5;background:rgba(242,242,247,.92);backdrop-filter:blur(12px);padding:10px 14px 8px}
 h1{font-size:24px;margin:4px 0 10px}.seg{display:flex;background:#e3e3e8;border-radius:12px;padding:3px;margin-bottom:8px}
 .seg button{flex:1;min-height:50px;border:0;background:transparent;border-radius:9px;font-size:16px;font-weight:600}
@@ -12,7 +12,7 @@ h1{font-size:24px;margin:4px 0 10px}.seg{display:flex;background:#e3e3e8;border-
 .card{background:#fff;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 1px 3px #0001}
 .hero{font-size:38px;font-weight:800}.muted{color:#666}.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #eee}
 details.card{padding:0}summary{min-height:56px;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-weight:700;font-size:19px;cursor:pointer;list-style:none}
-details .body{padding:0 18px 14px}.sub{font-size:14px;color:#666}.amt{font-weight:700;white-space:nowrap}
+details .body{padding:0 18px 14px}.sub{font-size:15px;color:#666}.amt{font-weight:700;white-space:nowrap}
 table{border-collapse:collapse;font-size:15px}th,td{padding:9px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap}
 th:first-child,td:first-child{position:sticky;left:0;background:#fff;text-align:left;min-width:92px;max-width:92px;white-space:normal;font-weight:600}
 .scroll{overflow-x:auto}.legend button{display:flex;width:100%;min-height:50px;align-items:center;gap:10px;border:0;background:none;font-size:17px;text-align:left}
@@ -72,8 +72,9 @@ details.expcat{border-bottom:1px solid #eee}details.expcat>summary{display:block
 .flowstrip b{display:block;font-size:22px;margin:4px 0}
 @media(max-width:560px){.flowstrip{grid-template-columns:1fr}.flowrow{font-size:17px}}
 .flowcard{background:#f4f1ea}.wfhead{border:1px solid #d8d3c8;border-radius:12px;margin:10px 0;padding:0 12px;background:#fff}.wfhead{border:0;background:transparent;margin:14px 0;padding:0}.wfhead summary{cursor:pointer;padding:0;font-weight:400;display:grid;grid-template-columns:1fr auto;font-size:18px;list-style:none}.wfhead summary::-webkit-details-marker{display:none}.wfhead .track{grid-column:1/-1}.wfhead .track{display:block;position:relative;height:22px;background:#eeebe4;border-radius:5px;overflow:hidden;margin:3px 0 10px}.wfhead .track i{position:absolute;top:0;height:100%}.wfhead i.green{background:#156b36}.wfhead i.red{background:#b3261e}.wfhead i.held{background:#14508f}.wfhead i.grey{background:repeating-linear-gradient(45deg,#777 0 4px,#d0d0d0 4px 9px)}
+body{font-variant-numeric:tabular-nums}button,summary{touch-action:manipulation}summary:focus-visible,button:focus-visible{outline:3px solid #007aff;outline-offset:2px}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<header><h1>Finance Tracker</h1><div class="seg" id="profiles"></div><div class="seg" id="tabs"></div></header>
+<header><h1>Finance Tracker</h1><div class="sub">Updated 2 Jan 2027 · v34</div><div class="seg" id="profiles"></div><div class="seg" id="tabs"></div></header>
 <main id="app"></main>
 <script>
 let D=null,profile='combined',tab='Current';
